@@ -383,7 +383,40 @@ function svgTex(svg){const c=document.createElement('canvas');c.width=560;c.heig
 {const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');
   g.fillStyle='#ffe4ea';g.fillRect(0,0,180,180);g.drawImage(im,10,4,160,183);document.getElementById('touchIcon').href=c.toDataURL('image/png');};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(tq('smile','i').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="280" height="320" '));}
-const FACES={normal:svgTex(tq('normal','n')),happy:svgTex(tq('smile','h')),shy:svgTex(tq('shy','s')),ouch:svgTex(tq('ouch','o'))};
+// ---- Pushpita: cute chibi body + 3D head that wears the approved v9 drawing ----
+// The v9 drawing is projected onto a 3D head whose outline (seen from the game camera) is the drawing's own
+// outline, so the face looks exactly like the drawing but has real volume, light and shade.
+// In the game the neck and the big bun are 3D parts, so the drawn neck strip and bun are left out.
+const tqG=(e,id)=>tq(e,id)
+  .replace(/<ellipse cx="216" cy="292" rx="88" ry="47"[^>]*\/>/,'')
+  .replace(/<path d="M 150 286 C 172 304[^>]*\/>/,'')
+  .replace(/<path d="M 170 290 L 214 290 L 220 352 L 168 352 Z"[^>]*\/>/,'');
+const FACES={normal:svgTex(tqG('normal','n')),happy:svgTex(tqG('smile','h')),shy:svgTex(tqG('shy','s')),ouch:svgTex(tqG('ouch','o'))};
+const gradSkin=new THREE.DataTexture(new Uint8Array([170,200,225,244,255]),5,1,THREE.RedFormat);
+gradSkin.minFilter=gradSkin.magFilter=THREE.NearestFilter;gradSkin.needsUpdate=true;
+const HEADY=3.3; // head centre height
+const PXK=1.74/190, AX=195, AY=210;   // drawing pixels -> head units; drawing point that sits at the head centre
+// outline of the drawing (hair dome + face), as the distance from the centre point for each direction
+const HEAD_OUT=(()=>{const c=document.createElement('canvas').getContext('2d');
+  const hairP=new Path2D('M 190 50 C 115 50 86 112 90 196 C 92 236 104 262 118 274 L 296 276 C 316 250 324 214 322 180 C 320 104 270 50 190 50 Z');
+  const skinP=new Path2D('M 182 100 C 248 100 282 148 281 205 C 280 250 258 290 216 309 C 198 317 180 320 168 316 C 140 306 118 276 112 242 C 108 222 108 196 112 172 C 120 130 146 100 182 100 Z');
+  const N=360,R=new Float32Array(N);
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2,cx=Math.cos(a),cy=-Math.sin(a);let r=0;
+    for(let s=0;s<260;s+=0.5){const x=AX+cx*s,y=AY+cy*s;if(c.isPointInPath(hairP,x,y)||c.isPointInPath(skinP,x,y))r=s;}
+    R[i]=r*PXK;}
+  return a=>{let f=((a/(Math.PI*2))%1+1)%1*N;const i=Math.floor(f)%N,j=(i+1)%N;f-=Math.floor(f);return R[i]*(1-f)+R[j]*f;};})();
+function makeHeadGeo(dir,depth){
+  // dir: unit vector from the head toward the game camera, in head space
+  const d=dir.clone().normalize(), u=new THREE.Vector3(0,1,0).addScaledVector(d,-d.y).normalize(), r=new THREE.Vector3().crossVectors(u,d);
+  const g=new THREE.SphereGeometry(1,72,54), p=g.attributes.position, uv=g.attributes.uv, v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);
+    const a1=v.dot(r),a2=v.dot(u),a3=v.dot(d), R=HEAD_OUT(Math.atan2(a2,a1));
+    const s=a1*R,t=a2*R, dz=a3*depth*(a3>0?1:1.08);
+    p.setXYZ(i,r.x*s+u.x*t+d.x*dz, r.y*s+u.y*t+d.y*dz, r.z*s+u.z*t+d.z*dz);
+    // back half: take the colour at the outline edge in the same direction (hair), so the face is not mirrored on the back
+    let us=s,ut=t;if(a3<0){const q=Math.hypot(a1,a2)||1;us=a1/q*R*0.96;ut=a2/q*R*0.96;}
+    const X=AX+us/PXK, Y=AY-ut/PXK; uv.setXY(i,(X-60)/280,1-(Y-30)/320);}
+  g.computeVertexNormals();return g;}
 function makePushpita(){
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
   const SKIN='#f6d2bd', HAIR='#1a1214';
@@ -397,11 +430,15 @@ function makePushpita(){
   const prof=[[0.8,0.72],[0.75,1.1],[0.69,1.6],[0.63,1.95],[0.46,2.15],[0.22,2.24]].map(p=>new THREE.Vector2(p[0],p[1]));
   const coat=new THREE.Mesh(new THREE.LatheGeometry(prof,40,0.28,Math.PI*2-0.56),M('#fbfbfd',{side:THREE.DoubleSide}));body.add(coat);
   const kurti=new THREE.Mesh(new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p.x*0.93,p.y)),24),M('#7a2430'));body.add(kurti);
+  // coat collar round the neck, open at the front
+  const col=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.06,8,28,Math.PI*1.5),M('#fbfbfd'));col.rotation.x=Math.PI/2;col.rotation.z=Math.PI/2+Math.PI*0.25;col.position.y=2.25;body.add(col);
   const pend=new THREE.Mesh(new THREE.OctahedronGeometry(0.09),M('#d8a640'));pend.scale.set(1,1.4,0.5);pend.position.set(0,1.88,0.6);body.add(pend);
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.13),new THREE.MeshBasicMaterial({map:labelTex('Dr. Pushpita','#e9eef7','#2c3e60',256,80,'bold 34px sans-serif')}));
   tag.position.set(0.36,1.62,0.6);tag.rotation.y=0.55;body.add(tag);
+  // neck: comes up out of the collar
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.21,0.6,18),new THREE.MeshToonMaterial({color:'#eebfa6',gradientMap:gradSkin}));neck.position.y=2.4;body.add(neck);
   // stethoscope: tube goes behind the neck
-  const path=new THREE.CatmullRomCurve3([[-0.3,1.22,0.69],[-0.33,1.7,0.63],[-0.36,2.06,0.44],[-0.3,2.24,0.02],[0,2.3,-0.36],[0.3,2.24,0.02],[0.36,2.06,0.44],[0.31,1.84,0.62],[0.3,1.62,0.67]].map(a=>new THREE.Vector3(...a)));
+  const path=new THREE.CatmullRomCurve3([[-0.3,1.22,0.69],[-0.33,1.7,0.63],[-0.36,2.06,0.44],[-0.3,2.26,0.06],[0,2.33,-0.3],[0.3,2.26,0.06],[0.36,2.06,0.44],[0.31,1.84,0.62],[0.3,1.62,0.67]].map(a=>new THREE.Vector3(...a)));
   body.add(new THREE.Mesh(new THREE.TubeGeometry(path,64,0.045,8),M('#3a5f8a')));
   const cp=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.06,20),M('#d5dae1'));cp.rotation.x=Math.PI/2;cp.position.set(-0.3,1.12,0.71);body.add(cp);
   for(const dx of[-0.09,0.09]){const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(0.3,1.62,0.67),new THREE.Vector3(0.3+dx,1.36,0.72)),4,0.022,6),M('#aeb6c1'));body.add(t);
@@ -412,12 +449,15 @@ function makePushpita(){
     const a=new THREE.Mesh(new THREE.CapsuleGeometry(0.15,0.55,4,10),M('#fbfbfd'));a.position.y=-0.4;sh.add(a);
     const h=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,10),M(SKIN));h.position.y=-0.82;sh.add(h);
     body.add(sh);arms.push(sh);}
-  // head
-  const head=new THREE.Group();head.position.y=3.0;body.add(head);
-  const skull=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));skull.scale.set(0.87,1.1,0.9);head.add(skull);
-  const faceMat=new THREE.SpriteMaterial({map:FACES.normal});
-  const face=new THREE.Sprite(faceMat);const k=1.74/190;face.scale.set(280*k,320*k,1);face.center.set((195-60)/280,1-(210-30)/320);face.position.z=0.55;head.add(face);
-  // hair, bun and earrings are all in the v9 drawing
+  // head: 3D, wearing the v9 drawing
+  const head=new THREE.Group();head.position.y=HEADY;body.add(head);
+  // direction to the game camera from the head, in head space (she is turned -0.2 rad)
+  const dW=new THREE.Vector3(3.0,7-HEADY,16.5).applyAxisAngle(new THREE.Vector3(0,1,0),0.2);
+  const faceMat=new THREE.MeshToonMaterial({map:FACES.normal,gradientMap:gradSkin});
+  const skull=new THREE.Mesh(makeHeadGeo(dW,0.82),faceMat);head.add(skull);
+  // big low bun behind the head, where the drawing has it
+  const bun=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),M(HAIR));bun.scale.set(0.95,0.44,0.44);bun.position.set(0.1,-1.0,-0.4);head.add(bun);
+  const twist=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,8,32),M('#2a1d20'));twist.scale.set(1.55,0.62,1);twist.position.set(0.1,-1.0,-0.45);twist.rotation.x=-0.25;head.add(twist);
   shadowAll(root);
   root.scale.setScalar(1.0);
   return {root,body,legs,arms,head,faceMat};
