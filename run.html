@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Run Pushpita">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffe4ea">
-<link rel="apple-touch-icon" id="touchIcon">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#dfeee9;font-family:"Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -380,9 +381,6 @@ function tq(expr,n){
 function svgTex(svg){const c=document.createElement('canvas');c.width=560;c.height=640;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,560,640);t.needsUpdate=true;};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="640" '));return t;}
-{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');
-  g.fillStyle='#ffe4ea';g.fillRect(0,0,180,180);g.drawImage(im,10,4,160,183);document.getElementById('touchIcon').href=c.toDataURL('image/png');};
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(tq('smile','i').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="280" height="320" '));}
 // ---- Pushpita: cute chibi body + 3D head that wears the approved v9 drawing ----
 // The v9 drawing is projected onto a 3D head whose outline (seen from the game camera) is the drawing's own
 // outline, so the face looks exactly like the drawing but has real volume, light and shade.
