@@ -23,6 +23,7 @@ canvas{display:block}
 #say:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:inherit;border-bottom:0}
 #say{border-color:#fff}
 #say.mad{background:#ffe1e1;color:#b0001e;border-color:#ffe1e1}
+#say.joke{white-space:normal;width:max-content;max-width:min(78vw,330px);text-align:center;line-height:1.35}
 #say.love{background:#fff0f5;color:#c41e4a;border-color:#fff0f5}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#ff1e3c 135%);opacity:0;z-index:1}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#ffe4eab0;z-index:6}
@@ -58,6 +59,7 @@ canvas{display:block}
   <p>💨 <b>Flick Chini</b>: toss the cat</p>
   <p>🤍 <b>Stroke Chini slowly</b>: pet her</p>
   <p>🧺 <b>Toy basket</b>: give Chini a toy. While she plays, Pushpita is all yours 💕</p>
+  <p>📚 <b>Tap the bookshelf</b>: she reads and tells you a fun fact</p>
   <p>🤗 <b>Hold Pushpita</b> (while Chini plays): a hug</p>
   <p style="color:#c41e4a;font-weight:700">Careful. Chini is her baby.</p>
   <button class="btn" data-close>OK</button>
@@ -178,8 +180,9 @@ const rug2=new THREE.Mesh(new THREE.RingGeometry(1.9,2.05,48),M('#fff0f5'));rug2
  for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.45,2.9,12,1,true),M('#f58fb0',{side:THREE.DoubleSide}));c.position.set(sd*1.45,-0.15,0.25);c.scale.z=0.45;w.add(c);}
  const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,3.6,8),M('#c9a26b'));rod.rotation.z=Math.PI/2;rod.position.set(0,1.32,0.25);w.add(rod);
  scene.add(w);}
-// bookshelf with medical books
-{const s=new THREE.Group();s.position.set(3.7,0,FLOOR_Z0+0.4);
+// bookshelf with medical books (tap it: she reads)
+let SHELF=null;
+{const s=new THREE.Group();s.position.set(3.7,0,FLOOR_Z0+0.4);SHELF=s;
  const frame=M('#c48b5e');
  for(const y of[0.05,1.0,1.95,2.9])s.add(place(new THREE.Mesh(new THREE.BoxGeometry(1.8,0.1,0.7),frame),0,y,0));
  for(const x of[-0.9,0.9])s.add(place(new THREE.Mesh(new THREE.BoxGeometry(0.1,2.95,0.7),frame),x,1.47,0));
@@ -400,7 +403,7 @@ const FACEDEF={
   angry:['normal',{brows:'angry',eyes:'angry',mouth:'frown',red:0.32}],
   vangry:['normal',{brows:'angry',eyes:'angry',mouth:'grit',red:0.55}],
   furious:['normal',{brows:'furious',eyes:'furious',mouth:'shout',red:0.8}],
-  sweet:['normal',{blush:1}], kiss:['smile',{mouth:'pout',blush:2}]};
+  read:['normal',{eyes:'half'}], sweet:['normal',{blush:1}], kiss:['smile',{mouth:'pout',blush:2}]};
 const FACESVG={},FACES={};let fi=0;
 for(const k in FACEDEF){FACESVG[k]=face(FACEDEF[k][0],FACEDEF[k][1],'x'+(fi++));FACES[k]=svgTex(FACESVG[k]);}
 if(location.hash==='#faces'){const d=document.createElement('div');d.id='faces';
@@ -633,7 +636,8 @@ const K={mode:'held',pose:'hands',pos:V(),vel:V(),q:new THREE.Quaternion(),hopT:
 
 // speech
 const sayEl=$('say');let sayT=0;
-function say(txt,cls,dur){sayEl.textContent=txt;sayEl.className=cls||'';sayEl.style.opacity=1;sayT=dur||2.2;}
+// messages stay ~1.8x longer than first set (owner: too short to read); long texts get extra time
+function say(txt,cls,dur){sayEl.textContent=txt;sayEl.className=cls||'';sayEl.style.opacity=1;sayT=Math.max((dur||2.2)*1.8,1.5+txt.length*0.07);}
 
 function setAnger(a){H.anger=clamp(Math.max(H.anger,a),0,1);H.calmT=3.5;}
 function react(e,t){H.expr=e;H.exprT=t||2;}
@@ -712,7 +716,7 @@ function makeToys(){
 const TOYS=makeToys();
 for(const k of['ball','mouse','box']){const o=TOYS[k];o.visible=false;shadowAll(o);o.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.userData.noPick=true;}});scene.add(o);}
 const TOY={kind:null,pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,wind:0,air:false,flip:0,flipA:0,dir(){return new THREE.Vector3(Math.sin(this.yaw),0,Math.cos(this.yaw));}};
-Object.assign(H,{hands:0,kiss:0,hug:false,hugH:0,sweetT:6,sweetFirst:false,fr:0});
+Object.assign(H,{idle:0,jokeAt:18,joke:null,hands:0,kiss:0,hug:false,hugH:0,sweetT:6,sweetFirst:false,fr:0});
 Object.assign(K,{ph:'',phT:0,rest:0,paw:0,crouch:0,moving:false,toPlay:false,rescue:false,jump:null});
 // she is free while Chini plays (K.toPlay: Chini's jumps while playing count too)
 const free=()=>(K.mode==='play'||K.mode==='jump'&&K.toPlay)&&!K.rescue;
@@ -723,7 +727,7 @@ function randomSpot(){for(let i=0;i<40;i++){const p=new THREE.Vector3(PLAY.x0+0.
 function jumpTo(to,h,dur,then){const yaw=Math.hypot(to.x-K.pos.x,to.z-K.pos.z)>0.05?Math.atan2(to.x-K.pos.x,to.z-K.pos.z):K.yaw;
   K.mode='jump';K.jump={from:K.pos.clone(),to:to.clone(),t:0,dur,h,q0:K.q.clone(),q1:new THREE.Quaternion().setFromAxisAngle(_Y,yaw),yaw,then};}
 function giveToy(kind){
-  show(null);ac();
+  show(null);ac();H.idle=0;
   // play area fits the screen (narrow on phones)
   const hw=camera.position.distanceTo(LOOK)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;PLAY.x1=clamp(hw-0.45,1.7,2.9);PLAY.x0=-PLAY.x1;BOXP.x=Math.min(1.95,PLAY.x1-0.45);
   if(H.anger>0.25){say(rnd(["Not now… I'm still upset 😤",'Hmph. No toys now.']),'mad');return;}
@@ -816,6 +820,83 @@ function updateToy(dt){
     if(TOY.wind>0&&!TOY.air){T.position.y+=Math.abs(Math.sin(tAll*30))*0.008;TOYS.key.rotation.z+=dt*8;}}
 }
 
+// ---------------- reading: tap the bookshelf ----------------
+// light, a little funny facts she "just read"
+const FACTS=[
+  "You're about 1 cm taller in the morning than at night. So I'm tallest before breakfast! 😄",
+  "You can't hum with your mouth closed and your nose pinched. …You just tried it, right? 😆",
+  "Your stomach makes a new lining every few days, or it would digest itself! Mine only digests chocolate 🍫",
+  "Babies have about 300 bones, adults 206. We lose bones as we grow up… how rude! 🦴😆",
+  "Your heart beats about 100,000 times a day. Mine skips one when you tease me 🙈",
+  "Cats sleep 12 to 16 hours a day. Chini, you are basically a genius 😹",
+  "Your brain uses about 20% of your energy. That's why I'm always hungry after studying 🍕",
+  "Cats can't taste sweet things. Sorry Chini, the cake is all mine 🎂😹",
+  "Butterflies taste with their feet! Imagine walking on chocolate 🦋😆",
+  "We blink about 15 to 20 times a minute. I just blinked at you… on purpose 😉",
+  "Laughing is good for your heart. So keep making me laugh, doctor's orders! 😄",
+  "Your thigh bone is stronger than concrete. Perfect for running away from the EXAM! 🏃‍♀️",
+  "Fingernails grow faster on the hand you use most. So my right hand is the hard-working one 💅",
+  "Your nose and ears keep growing slowly all your life. Grandpa ears are real! 👂😆"];
+const READ_T=3.2; // seconds she reads before telling the fact
+const INTRO=['Hey, listen! ','Did you know? ','Wow, it says: ','Ooh, fun fact: '];
+let factBag=[];
+function nextFact(){if(!factBag.length)factBag=FACTS.map((_,i)=>i).sort(()=>Math.random()-.5);return FACTS[factBag.pop()];}
+const BOOK=(()=>{const g=new THREE.Group(),cv=MS(rnd(['#c41e4a','#3a5f8a','#2e8b6f','#6a5acd']),{roughness:0.7}),pg=MS('#fbf7ee',{roughness:1});
+  for(const sd of[-1,1]){const h=new THREE.Group();h.rotation.z=-sd*0.22;g.add(h);
+    const c=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.02,0.46),cv);c.position.x=sd*0.17;h.add(c);
+    const pp=new THREE.Mesh(new THREE.BoxGeometry(0.31,0.04,0.42),pg);pp.position.set(sd*0.16,0.03,0);h.add(pp);
+    for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.002,0.012),MS('#9a8f86'));l.position.set(sd*0.16,0.052,-0.12+i*0.08);h.add(l);}}
+  g.position.set(0,1.84,0.95);g.rotation.x=-0.62;g.visible=false;shadowAll(g);P.body.add(g);
+  g.traverse(m=>{if(m.isMesh)m.userData.who='her';});return g;})();
+function readBook(){
+  if(H.read||H.air)return;
+  if(H.anger>0.25){say(rnd(["I'm too angry to read 😤",'Not now. Hmph!']),'mad');return;}
+  if(['fly','floor','walk'].includes(K.mode)||K.mode==='hop'&&K.mode2==='return'){say('Chini first! 🐾','mad');return;}
+  H.joke=null;H.exprT=0;H.idle=0;
+  let wait=0.3;if(K.mode==='held'&&K.pose==='hands'){startHop('shoulder');K.nextSwap=30;wait=0.7;}
+  H.read={t:-wait,said:false};say(rnd(['Let me read a little… 📖','Hmm, one page… 📖']),'',1.4);}
+function readTick(dt){
+  const R=H.read;H.look=lerp(H.look||0,R&&R.t>0.2&&R.t<READ_T?1:0,Math.min(1,dt*5));
+  if(!R){BOOK.visible=false;return;}
+  if(H.air||H.anger>0.25){H.read=null;BOOK.visible=false;return;}
+  R.t+=dt;if(K.mode==='held'&&K.pose==='shoulder')K.nextSwap=Math.max(K.nextSwap,5);
+  BOOK.visible=R.t>0;BOOK.scale.setScalar(clamp(R.t/0.25,0.01,1));
+  if(R.t>READ_T&&!R.said){R.said=true;const f=nextFact();react(Math.random()<0.5?'laugh':'happy',3);if(H.expr==='laugh'){H.laugh=1.4;sfx.giggle();}else sfx.love();say(rnd(INTRO)+f,'joke',5.5);}
+  if(R.t>READ_T+6){H.read=null;BOOK.visible=false;}}
+// play area / shelf fit the screen (narrow on phones)
+function fitShelf(){camera.updateMatrixWorld();const z=SHELF.position.z+0.35,ny=new THREE.Vector3(0,1.5,z).project(camera).y,rc=new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2(0.97,ny),camera);const o=new THREE.Vector3();
+  if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),o))SHELF.position.x=Math.min(3.7,o.x-0.95);}
+addEventListener('resize',fitShelf);fitShelf();
+
+// idle jokes: small medical humour, [setup, punchline]
+const JOKES=[
+  ['Why was the doctor so calm in surgery?','Because she had lots of patients! 🩺😆'],
+  ['Patient: "Doctor, I feel like a pair of curtains."','Me: "Pull yourself together!" 😂'],
+  ['Patient: "Doctor, I think I\'m a deck of cards."','Me: "Sit down, I\'ll deal with you later!" 😆'],
+  ['Patient: "I broke my arm in two places!"','Me: "Then stop going to those places!" 😂'],
+  ['Patient: "Doctor, everyone ignores me."','Me: "…Next please!" 😆'],
+  ['Why do doctors write so badly?','So the pharmacist has a job too! ✍️😂'],
+  ['Why did the skeleton skip the party?','He had no body to go with! 💀😆'],
+  ['Why did the cookie go to the doctor?','It was feeling crummy! 🍪😂'],
+  ['Why did the pillow go to the doctor?','It was feeling all stuffed up! 🤧😆'],
+  ['What do you call a doctor who fixes websites?','A URL-ologist! 💻😂'],
+  ['Why did the nurse carry a red pen?','In case she needed to draw blood! 🖍️😆'],
+  ["What's Chini's favourite subject?",'Purr-ology… I mean, physiology! 🐱😂'],
+  ['Why did the heart break up with the brain?','It said: "You never follow your heart!" 🫀😆'],
+  ['How do you make an anatomy exam less scary?','Give it some backbone! 🦴😂']];
+let jokeBag=[];
+function nextJoke(){if(!jokeBag.length)jokeBag=JOKES.map((_,i)=>i).sort(()=>Math.random()-.5);return JOKES[jokeBag.pop()];}
+function jokeTick(dt){
+  H.idle+=dt;
+  if(H.joke){H.joke.t-=dt;
+    if(H.joke.t<=0){const j=H.joke.j;H.joke=null;
+      if(H.anger<0.25&&!H.air){react('laugh',2.2);H.laugh=1.8;say(j[1],'joke',4.2);sfx.giggle();}}
+    return;}
+  if(!H.read&&H.idle>H.jokeAt&&H.anger<0.06&&!H.air&&!H.hug&&!drag&&sayT<=0&&(K.mode==='held'||free())){
+    const j=nextJoke();H.joke={j,t:5.5};react('happy',3.2);say(j[0],'joke',3.6);
+    H.idle=0;H.jokeAt=25+Math.random()*20;}}
+
 // ---------------- input: tap / flick / tail pull / stroke ----------------
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 const herMeshes=[],catMeshes=[];P.root.traverse(m=>m.isMesh&&herMeshes.push(m));C.root.traverse(m=>m.isMesh&&!m.userData.noPick&&catMeshes.push(m));
@@ -826,6 +907,7 @@ function pick(x,y){
   const hc=ray.intersectObjects(catMeshes,false)[0],hh=ray.intersectObjects(herMeshes,false)[0];
   if(hc&&(!hh||hc.distance<hh.distance+0.15))return 'cat';
   if(hh)return 'her';
+  if(ray.intersectObject(SHELF,true)[0])return 'shelf';
   // a near miss on the cat still counts (small target on phones)
   const cp=C.body.getWorldPosition(V()).add(new THREE.Vector3(0,0.35,0)).project(camera);if(Math.hypot((cp.x+1)/2*innerWidth-x,(1-cp.y)/2*innerHeight-y)<34)return 'cat';
   return null;}
@@ -833,7 +915,7 @@ let drag=null;
 function worldOnPlane(x,y,through){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
   const n=camera.getWorldDirection(V());const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,through);const o=V();return ray.ray.intersectPlane(pl,o)?o:through.clone();}
 const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>{ac();const who=pick(e.clientX,e.clientY);if(!who)return;
+cv.addEventListener('pointerdown',e=>{ac();H.idle=0;const who=pick(e.clientX,e.clientY);if(!who)return;
   drag={who,x0:e.clientX,y0:e.clientY,t0:performance.now(),pts:[[e.clientX,e.clientY,performance.now()]],path:0,stroke:0,pulled:false};
   if(who==='tail'){K.pull={tip:null};}
   cv.setPointerCapture(e.pointerId);});
@@ -845,6 +927,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const l=drag.pts[drag.pts.
 });
 function endDrag(e){if(!drag)return;const g=drag;drag=null;
   if(g.hug){H.hug=false;react('shy',2);say(rnd(['Hehe… 🙈','That was nice… 💕']),'love');return;}
+  if(g.who==='shelf'){if(g.path<14)readBook();return;}
   if(g.who==='tail'){K.pull=null;if(g.pulled){catMood('hiss',1.4);sfx.hiss();}else teaseCat();return;}
   const now=performance.now();let a=g.pts[0];for(const p of g.pts)if(now-p[2]<110){a=p;break;}
   const dt=Math.max(0.016,(now-a[2])/1000),vx=(e.clientX-a[0])/dt,vy=(e.clientY-a[1])/dt,sp=Math.hypot(vx,vy);
@@ -875,12 +958,14 @@ function pickFace(){
   if(K.mode==='fly'||K.mode==='floor'&&a>0.6)return 'furious';
   if(a>0.78)return 'furious'; if(a>0.5)return 'vangry';
   if(a>0.25&&!(H.exprT>0&&['angry','huff'].includes(H.expr)))return 'angry';
+  if(H.read&&H.read.t>0.2&&H.read.t<READ_T)return H.blinking>0?'blink':'read';
   if(H.exprT>0&&H.expr)return H.expr;
   if(free()&&a<0.06)return H.blinking>0?'blink':'sweet';
   if(a>0.06)return 'huff';
   if(K.purr>0)return 'happy';
   return H.blinking>0?'blink':'normal';}
 function armTargets(){
+  if(H.read&&H.read.t>-0.1&&!H.air)return [[[-0.3,1.8,0.92],[-1,-0.6,-0.2]],[[0.3,1.8,0.92],[1,-0.6,-0.2]]]; // holding the book
   // per arm: [hand target, elbow pole] in her body space (left, right)
   const rest=sd=>[[sd*0.84,1.1,0.16],[sd*0.4,0,-1]];
   if(H.air&&!(K.mode==='held'))return [[[-1.3,2.7,0.25],[-0.3,0,-1]],[[1.3,2.7,0.25],[0.3,0,-1]]];
@@ -959,7 +1044,7 @@ function update(dt){
     if(H.hug){react('love',0.3);H.hugH-=dt;if(H.hugH<0){H.hugH=0.55;puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,0.6,0.6)),1);}}
     if(H.kiss>0&&H.kiss<0.7&&!H.kissPuffed){H.kissPuffed=true;puffHearts(P.arms[1].hand.getWorldPosition(V()),3);}
     H.sweetT-=dt;
-    if(H.sweetT<0&&!H.hug){H.sweetT=7+Math.random()*5;const first=H.sweetFirst;H.sweetFirst=false;
+    if(H.sweetT<0&&!H.hug&&!H.read){H.sweetT=7+Math.random()*5;const first=H.sweetFirst;H.sweetFirst=false;
       if(first||sayT<=0&&H.exprT<=0){react(rnd(['shy','sweet','love']),2.2);
         say(rnd(first?['Finally, some time with you… 🙈',"Chini is busy… so it's just us 💕"]:["Now it's just us… 🙈",'Hi… 💕',"You're still here? 😳💕",'I like this… 🙈']),'love',2.4);
         sfx.love();puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),2);}}
@@ -968,7 +1053,7 @@ function update(dt){
   const at=armTargets(),ak=Math.min(1,dt*9);for(let i=0;i<2;i++){const a=P.arms[i];a.T.lerp(_v.set(...at[i][0]),ak);a.Pl.lerp(_v2.set(...at[i][1]),ak);solveArm(a);}
   // head: keep the drawing facing the camera, small sway / laugh / no-no shake
   P.body.updateWorldMatrix(true,false);
-  const toCam=P.body.worldToLocal(camera.position.clone()).sub(P.head.position).normalize();
+  const toCam=P.body.worldToLocal(camera.position.clone()).sub(P.head.position).normalize();toCam.y-=(H.look||0)*0.5;toCam.normalize();
   P.head.quaternion.setFromUnitVectors(P.faceDir,toCam);
   let tilt=Math.sin(tAll*1.3)*0.03;if(H.laugh>0)tilt+=Math.sin(tAll*20)*0.05;if(H.exprT>0&&H.expr==='shy')tilt+=0.12;if(H.exprT>0&&H.expr==='love')tilt+=Math.sin(tAll*3)*0.08;
   P.head.quaternion.multiply(_q.setFromAxisAngle(P.faceDir,tilt));
@@ -984,7 +1069,7 @@ function update(dt){
   $('vig').style.opacity=(glow*glow*0.55*pulse).toFixed(3);
   // hearts
   for(const h of hearts){h.t+=dt;if(h.t<1.4){h.s.position.copy(h.p).add(new THREE.Vector3(Math.sin(h.t*5)*0.1,h.t*1.2,0));h.s.material.opacity=1-h.t/1.4;}else h.s.material.opacity=0;}
-  updateToy(dt);updateCat(dt);
+  readTick(dt);jokeTick(dt);updateToy(dt);updateCat(dt);
   // speech bubble above her head
   const top=hw.clone().add(new THREE.Vector3(0,1.75,0)).project(camera);sayEl.style.left=((top.x+1)/2*innerWidth)+'px';sayEl.style.top=((1-top.y)/2*innerHeight)+'px';
 }
@@ -1057,6 +1142,6 @@ for(let i=0;i<40;i++){C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);ta
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
 Promise.all(Object.values(FACES).map(t=>t.userData.ready)).then(()=>{$('loading').remove();requestAnimationFrame(frame);});
-window.__H={giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
+window.__H={readBook,SHELF,giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
 </script>
 </body></html>
