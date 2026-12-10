@@ -32,6 +32,9 @@ canvas{display:block}
 .card hr{border:0;border-top:1px solid #e3c4cb;margin:10px 0}
 .btn{border:0;border-radius:999px;background:#fff;color:#7a2430;font-weight:700;font-size:15px;padding:8px 18px;cursor:pointer;box-shadow:0 2px 0 #d9b9c0;margin-top:8px;font-family:inherit}
 .hidden{display:none!important}
+.toys{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.toy{border:0;background:#fff0f5;border-radius:14px;font-size:34px;padding:10px 6px;width:94px;cursor:pointer;box-shadow:0 2px 0 #e3c4cb;font-family:inherit}
+.toy span{display:block;font-size:13px;font-weight:700;color:#7a2430;margin-top:4px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#7a2430;background:#ffe4ea;z-index:9}
 #faces{position:fixed;inset:0;overflow:auto;background:#fdeef0;z-index:8;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:14px;touch-action:auto}
 #faces figure{margin:0;text-align:center;color:#7a2430;font-size:14px}
@@ -42,7 +45,7 @@ canvas{display:block}
 <div id="vig"></div>
 <div class="top">
   <h1>Pushpita &amp; Chini</h1>
-  <div><a class="ibtn run" href="run.html">🏃 Run</a><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
+  <div><a class="ibtn run" href="run.html">🏃 Run</a><button class="ibtn" id="bToys" title="Toy basket">🧺</button><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
 </div>
 <div id="say"></div>
 
@@ -54,8 +57,17 @@ canvas{display:block}
   <p>〰️ <b>Drag Chini's tail</b>: pull the tail</p>
   <p>💨 <b>Flick Chini</b>: toss the cat</p>
   <p>🤍 <b>Stroke Chini slowly</b>: pet her</p>
+  <p>🧺 <b>Toy basket</b>: give Chini a toy. While she plays, Pushpita is all yours 💕</p>
+  <p>🤗 <b>Hold Pushpita</b> (while Chini plays): a hug</p>
   <p style="color:#c41e4a;font-weight:700">Careful. Chini is her baby.</p>
   <button class="btn" data-close>OK</button>
+</div></div>
+
+<div class="overlay hidden" id="oToys"><div class="card">
+  <h2>Toy basket 🧺</h2>
+  <p>Give Chini a toy. She jumps down to play… and Pushpita is free 💕</p>
+  <div class="toys"><button class="toy" data-toy="ball">🧶<span>Yarn ball</span></button><button class="toy" data-toy="mouse">🐭<span>Wind-up mouse</span></button><button class="toy" data-toy="box">📦<span>Box</span></button></div>
+  <button class="btn" data-close>Back</button>
 </div></div>
 
 <div class="overlay hidden" id="oAbout"><div class="card">
@@ -294,10 +306,21 @@ function tq(expr,n){
 function svgTex(svg){const c=document.createElement('canvas');c.width=560;c.height=640;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   t.userData={ready:new Promise(res=>{const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,560,640);t.needsUpdate=true;res();};im.onerror=res;
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="640" '));})};return t;}
-const tqG=(e,id)=>tq(e,id)
-  .replace(/<ellipse cx="216" cy="292" rx="88" ry="47"[^>]*\/>/,'')
-  .replace(/<path d="M 150 286 C 172 304[^>]*\/>/,'')
-  .replace(/<path d="M 170 290 L 214 290 L 220 352 L 168 352 Z"[^>]*\/>/,'');
+// Home: she looks straight at us, so the base is the v9 FRONT drawing (same face as the runner, front view).
+// The curly strands are moved a little outward so the thin one no longer cuts the outer corner of the eyes.
+const TND_M='M 123 132 C 117 146 113 156 117 166 C 105 188 121 204 111 224 C 104 238 116 248 114 256 C 113 263 119 266 124 261',
+  TND_T='M 130 136 C 126 150 122 160 124 170 C 116 190 128 204 121 222 C 115 236 124 244 120 254',
+  TND_M2='M 122 132 C 116 146 111 156 114 167 C 102 188 116 204 107 224 C 101 238 112 248 111 256 C 110 263 116 266 121 261',
+  TND_T2='M 129 136 C 125 150 120 160 121 172 C 112 190 122 204 116 222 C 111 236 120 244 116 254';
+const LIPS=`<path d="M 179 274 C 188 267 196 269 200 272 C 204 269 212 267 221 274 C 210 278 190 278 179 274 Z" fill="#c41e2e"/>
+  <path d="M 179 274 C 186 287 214 287 221 274 C 210 278 190 278 179 274 Z" fill="#d63345"/>
+  <path d="M 179 274 L 175 271 M 221 274 L 225 271" stroke="#b04a50" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+const frontG=n=>{const s=front(),a=tendril(TND_M,TND_T),b=tendril(mirror(TND_M),mirror(TND_T));
+  if(!s.includes(a)||!s.includes(b))throw Error('face: tendrils');
+  return s.replace(/<ellipse cx="200" cy="292"[^>]*\/>/,'').replace(/<path d="M 176 290 L 224 290[^>]*\/>/,'')
+    .replace(a,tendril(TND_M2,TND_T2)).replace(b,tendril(mirror(TND_M2),mirror(TND_T2)))
+    .replace(/<path d="M 183 273 C 190 266[^>]*\/>\s*<path d="M 183 273 C 191 286[^>]*\/>/,LIPS)
+    .replace(/id="f(\d)"/g,`id="f$1${n}"`).replace(/url\(#f(\d)\)/g,`url(#f$1${n})`);};
 
 // ---- new expressions: the v9 drawing stays; only brows, eyes, mouth, cheeks and redness change ----
 const BROWC='#2a1a18';
@@ -336,12 +359,37 @@ const BLUSH={
   2:`<ellipse cx="136" cy="246" rx="17" ry="12" fill="#ff6f8a" opacity=".78"/><ellipse cx="244" cy="245" rx="28" ry="15" fill="#ff6f8a" opacity=".78"/>
      <path d="M 130 241 L 126 250 M 138 240 L 134 249 M 146 241 L 142 250 M 234 239 L 229 249 M 244 238 L 239 248 M 254 239 L 249 249" stroke="#e0506a" stroke-width="2" stroke-linecap="round"/>`};
 function between(s,a,b,rep,keepA){const i=s.indexOf(a);if(i<0)throw Error('face: '+a);const i2=keepA?i+a.length:i;const j=s.indexOf(b,i2);if(j<0)throw Error('face: '+b);return s.slice(0,i2)+rep+s.slice(j);}
-function face(base,o,n){let s=tqG(base,n);
-  if(o.brows)s=between(s,'<path d="M 168 165','<circle cx="178" cy="157"',BROWS[o.brows]);
-  if(o.eyes)s=between(s,'<circle cx="178" cy="157" r="5" fill="#d01c2a"/>','<ellipse cx="134" cy="247"','\n'+EYES[o.eyes](n)+'\n',true);
-  if(o.blush)s=between(s,'<ellipse cx="134" cy="247"','<path d="M 177 214',BLUSH[o.blush]+'\n');
-  if(o.mouth)s=between(s,'<circle cx="167" cy="250" r="2.8" fill="#e8c35a"/>','</svg>','\n'+MOUTHS[o.mouth]+'\n',true);
-  if(o.red){const i=s.indexOf('<path d="M 182 100'),j=s.indexOf('/>',i)+2,d=s.slice(i).match(/d="([^"]+)"/)[1],r=o.red;
+const shiftD=(d,dx)=>d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>(+x+dx)+' '+y);
+const shiftSvg=(t,dx)=>t.replace(/ d="([^"]+)"/g,(m,d)=>` d="${shiftD(d,dx)}"`).replace(/ cx="(-?[\d.]+)"/g,(m,x)=>` cx="${+x+dx}"`);
+const mirrorSvg=t=>t.replace(/ d="([^"]+)"/g,(m,d)=>` d="${mirror(d)}"`).replace(/ cx="(-?[\d.]+)"/g,(m,x)=>` cx="${400-x}"`);
+const lnF=(d,w)=>`<path d="${d}" stroke="${LINE}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const RE={
+  smile:id=>shade('M 194 199 C 204 180 242 180 252 200 C 240 194 206 194 194 199 Z')+lnF('M 198 209 C 208 194 238 194 248 209',4.5)+lnF('M 247 207 L 259 199',3.5),
+  shy:id=>shade('M 194 199 C 204 180 242 180 252 200 C 240 194 206 194 194 199 Z')+lnF('M 197 205 C 207 217 237 217 248 205',4.5)+lnF('M 248 205 L 260 198',3.5)+lnF('M 208 213 L 206 219 M 220 216 L 220 223 M 233 215 L 235 221',2),
+  ouch:id=>`<path d="M 246 196 L 202 205 L 246 214" stroke="${LINE}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  blink:id=>shade('M 194 200 C 204 188 242 188 252 201 C 240 195 206 195 194 200 Z')+lnF('M 197 205 C 208 211 237 211 248 204',4.5)+lnF('M 248 204 L 261 197',3.5),
+  half:id=>shade('M 194 201 C 204 193 242 193 252 201 C 240 197 206 197 194 201 Z')+eye1('M 197 204 C 210 201 236 200 248 203 C 237 215 207 215 197 204 Z',222,208,12.5,5.6,2.8,'M 195 204 C 209 199 237 198 250 202',4.5,'M 249 202 L 262 196',3.5,id),
+  angry:id=>eye1('M 197 206 C 211 198 233 196 248 202 C 238 214 207 215 197 206 Z',222,207,12,5.4,2.8,'M 194 206 C 210 196 236 194 251 200',4.6,'M 250 200 L 263 193',3.5,id),
+  furious:id=>eye1('M 198 208 C 211 201 233 199 247 204 C 237 213 208 214 198 208 Z',222,208,8.5,3.2,0,'M 195 208 C 210 199 236 197 250 202',5,'M 249 202 L 263 194',3.6,id)};
+const fEyes=(k,n)=>shiftSvg(RE[k]('b'+n),15)+mirrorSvg(shiftSvg(RE[k]('a'+n),15));
+const RB={annoyed:'M 190 171 C 206 161 240 158 266 164 L 265 171 C 242 166 210 168 192 178 Z',
+  angry:'M 267 156 C 242 158 213 166 188 177 L 193 187 C 216 177 242 170 266 165 Z',
+  furious:'M 269 148 C 242 153 212 165 186 180 L 192 190 C 216 177 243 165 268 157 Z'};
+const fBrows=k=>{const d=shiftD(RB[k],20);return `<path d="${d}" fill="${BROWC}"/><path d="${mirror(d)}" fill="${BROWC}"/>`;};
+const FMOUTH=Object.assign({
+  smile:`<path d="M 164 270 C 168 290 198 292 206 270 C 192 274 178 274 164 270 Z" fill="#8a1424"/><path d="M 174 283 C 180 289 192 289 198 283 C 192 280 180 280 174 283 Z" fill="#e2677a"/>`,
+  ouch:`<ellipse cx="184" cy="279" rx="8" ry="10" fill="#8a1424"/>`},MOUTHS);
+const FBLUSH={
+  1:`<ellipse cx="138" cy="249" rx="21" ry="12" fill="#ff7d93" opacity=".6"/><ellipse cx="262" cy="249" rx="21" ry="12" fill="#ff7d93" opacity=".6"/>`,
+  2:`<ellipse cx="138" cy="249" rx="24" ry="14" fill="#ff6f8a" opacity=".78"/><ellipse cx="262" cy="249" rx="24" ry="14" fill="#ff6f8a" opacity=".78"/>`+
+    (h=>`<path d="${h}" stroke="#e0506a" stroke-width="2" stroke-linecap="round"/><path d="${mirror(h)}" stroke="#e0506a" stroke-width="2" stroke-linecap="round"/>`)('M 128 244 L 124 253 M 138 243 L 134 252 M 148 244 L 144 253')};
+function face(base,o,n){let s=frontG(n);
+  const ek=o.eyes||(base==='normal'?null:base), mk=o.mouth||(base==='smile'||base==='ouch'?base:null);
+  if(o.brows)s=between(s,'<path d="M 190 164 C 176 155','<circle cx="200" cy="158"',fBrows(o.brows));
+  if(ek)s=between(s,'<circle cx="200" cy="158" r="5.5" fill="#d01c2a"/>','<ellipse cx="138" cy="249"','\n'+fEyes(ek,n)+'\n',true);
+  if(o.blush)s=between(s,'<ellipse cx="138" cy="249"','<path d="M 203 230',FBLUSH[o.blush]+'\n');
+  if(mk)s=between(s,'<circle cx="192" cy="247" r="3" fill="#e8c35a"/>','</svg>','\n'+shiftSvg(FMOUTH[mk],15)+'\n',true);
+  if(o.red){const i=s.indexOf('<path d="M 200 100'),j=s.indexOf('/>',i)+2,d=s.slice(i).match(/d="([^"]+)"/)[1],r=o.red;
     s=s.slice(0,j)+`<linearGradient id="rg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8001a" stop-opacity="${(r*0.85).toFixed(2)}"/><stop offset=".5" stop-color="#ff2030" stop-opacity="${(r*0.55).toFixed(2)}"/><stop offset="1" stop-color="#ff3040" stop-opacity="${(r*0.35).toFixed(2)}"/></linearGradient><path d="${d}" fill="url(#rg${n})"/>`+s.slice(j);}
   return s;}
 const FACEDEF={
@@ -351,7 +399,8 @@ const FACEDEF={
   huff:['normal',{brows:'annoyed',eyes:'half',mouth:'frown',red:0.14}],
   angry:['normal',{brows:'angry',eyes:'angry',mouth:'frown',red:0.32}],
   vangry:['normal',{brows:'angry',eyes:'angry',mouth:'grit',red:0.55}],
-  furious:['normal',{brows:'furious',eyes:'furious',mouth:'shout',red:0.8}]};
+  furious:['normal',{brows:'furious',eyes:'furious',mouth:'shout',red:0.8}],
+  sweet:['normal',{blush:1}], kiss:['smile',{mouth:'pout',blush:2}]};
 const FACESVG={},FACES={};let fi=0;
 for(const k in FACEDEF){FACESVG[k]=face(FACEDEF[k][0],FACEDEF[k][1],'x'+(fi++));FACES[k]=svgTex(FACESVG[k]);}
 if(location.hash==='#faces'){const d=document.createElement('div');d.id='faces';
@@ -360,10 +409,10 @@ if(location.hash==='#faces'){const d=document.createElement('div');d.id='faces';
 const gradSkin=new THREE.DataTexture(new Uint8Array([170,200,225,244,255]),5,1,THREE.RedFormat);
 gradSkin.minFilter=gradSkin.magFilter=THREE.NearestFilter;gradSkin.needsUpdate=true;
 const HEADY=3.3;
-const PXK=1.74/190, AX=195, AY=210;
+const PXK=1.74/190, AX=200, AY=210;
 const HEAD_OUT=(()=>{const c=document.createElement('canvas').getContext('2d');
-  const hairP=new Path2D('M 190 50 C 115 50 86 112 90 196 C 92 236 104 262 118 274 L 296 276 C 316 250 324 214 322 180 C 320 104 270 50 190 50 Z');
-  const skinP=new Path2D('M 182 100 C 248 100 282 148 281 205 C 280 250 258 290 216 309 C 198 317 180 320 168 316 C 140 306 118 276 112 242 C 108 222 108 196 112 172 C 120 130 146 100 182 100 Z');
+  const hairP=new Path2D('M 200 48 C 116 48 82 118 86 200 C 88 240 100 262 112 272 L 288 272 C 300 262 312 240 314 200 C 318 118 284 48 200 48 Z');
+  const skinP=new Path2D('M 200 100 C 266 100 296 151 295 210 C 294 262 259 308 200 319 C 141 308 106 262 105 210 C 104 151 134 100 200 100 Z');
   const N=360,R=new Float32Array(N);
   for(let i=0;i<N;i++){const a=i/N*Math.PI*2,cx=Math.cos(a),cy=-Math.sin(a);let r=0;
     for(let s=0;s<260;s+=0.5){const x=AX+cx*s,y=AY+cy*s;if(c.isPointInPath(hairP,x,y)||c.isPointInPath(skinP,x,y))r=s;}
@@ -420,11 +469,11 @@ function makePushpita(){
     const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(0.032,0.06,8,16),skinMat);thumb.position.set(-sd*0.075,-0.09,0.035);thumb.rotation.z=-sd*0.7;thumb.rotation.x=0.35;hand.add(thumb);
     body.add(sh);arms.push({sh,el,hand,sd,T:new THREE.Vector3(sd*0.86,1.1,0.1),Pl:new THREE.Vector3(sd*0.3,0,-1)});}
   const head=new THREE.Group();head.position.y=HEADY;body.add(head);
-  const dW=new THREE.Vector3(3.0,7-HEADY,16.5).applyAxisAngle(new THREE.Vector3(0,1,0),0.2);
+  const dW=new THREE.Vector3(0,7-HEADY,Math.hypot(3.0,16.5));
   const faceMat=new THREE.MeshBasicMaterial({map:FACES.normal});
   head.add(new THREE.Mesh(makeHeadGeo(dW,0.82),faceMat));
-  const bun=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),M(HAIR));bun.scale.set(0.95,0.44,0.44);bun.position.set(0.1,-1.0,-0.4);head.add(bun);
-  const twist=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,8,32),M('#2a1d20'));twist.scale.set(1.55,0.62,1);twist.position.set(0.1,-1.0,-0.45);twist.rotation.x=-0.25;head.add(twist);
+  const bun=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),M(HAIR));bun.scale.set(0.95,0.44,0.44);bun.position.set(0,-1.0,-0.4);head.add(bun);
+  const twist=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,8,32),M('#2a1d20'));twist.scale.set(1.55,0.62,1);twist.position.set(0,-1.0,-0.45);twist.rotation.x=-0.25;head.add(twist);
   // where Chini sits: in her arms, or on her right shoulder (the side nearer the camera)
   const aHands=new THREE.Object3D();aHands.position.set(0.02,1.2,0.98);aHands.rotation.y=Math.PI/2;body.add(aHands);
   const aShoulder=new THREE.Object3D();aShoulder.position.set(0.86,2.0,-0.06);aShoulder.rotation.y=0.45;body.add(aShoulder);
@@ -432,7 +481,8 @@ function makePushpita(){
   root.traverse(m=>{if(m.isMesh)m.userData.who='her';});
   return {root,body,legs,arms,head,faceMat,neckMat,skinMat,aHands,aShoulder,faceDir:dW.clone().normalize()};
 }
-const P=makePushpita(); scene.add(P.root); P.root.rotation.y=-0.2;
+const FACEYAW=Math.atan2(3.0,16.5); // body turned square to the camera
+const P=makePushpita(); scene.add(P.root); P.root.rotation.y=FACEYAW;
 
 // ---------------- Chini: orange fluffy cat ----------------
 // Sculpted smooth body parts (deformed spheres), tabby colours painted per vertex, and real-looking fluffy fur from
@@ -592,6 +642,7 @@ function catMood(m,t){K.mood=m;K.moodT=t||1.2;}
 // --- her reactions ---
 function teaseHer(){
   const now=performance.now()/1000;H.taps=now-H.lastTap<2?H.taps+1:1;H.lastTap=now;
+  if(H.anger<=0.25&&free()){romanticTease();return;}
   if(H.anger>0.25){say(rnd(["I'm still angry with you!","Don't talk to me 😤","Hmph! Not now."]),'mad');sfx.huff();setAnger(H.anger+0.03);return;}
   let r=Math.random();if(H.taps>=4)r=r*0.5+0.5; // too many taps: more often annoyed
   if(r<0.32){react('love',2.4);say(rnd(['Stop it~ 🙈','Hehe, you 💕','You are so annoying… 💕']),'love');sfx.love();puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),3);H.hop=0.4;}
@@ -601,14 +652,14 @@ function teaseHer(){
 }
 function tossHer(v){
   if(H.air)return;H.air=true;H.vel.copy(v);H.vel.x=clamp(H.vel.x,-4,4);H.vel.z=clamp(H.vel.z,-1.5,0.5);react('ouch',9);say('Aaaah! 😱','',1.2);sfx.whoosh();
+  if(free())rescueCat();
 }
 function herLanded(){
   H.air=false;sfx.thud();H.hop=0.3;
-  const r=Math.random();
-  if(H.anger>0.25){react('angry',2.2);say(rnd(['First my cat, now me?!','Seriously?! 😠']),'mad');setAnger(H.anger+0.1);return;}
-  if(r<0.34){react('laugh',2);H.laugh=1.8;say(rnd(['Wheee! Hahaha! 😆','Again! Again! 😂']));sfx.giggle();}
-  else if(r<0.67){react('pout',2.2);say(rnd(['Very funny… 😒','Ha ha. So funny. 🙄']));sfx.huff();setAnger(0.08);}
-  else{react('huff',2.4);say(rnd(["Don't do that! 😤","Hey! Don't do that again!"]),'mad');sfx.huff();setAnger(0.16);}
+  if(H.anger>0.25){react('angry',2.4);say(rnd(['First my cat, now me?!','Seriously?! 😠',"That's it. I'm not talking to you! 😠"]),'mad');setAnger(H.anger+0.12);sfx.mad();return;}
+  // tossing her always makes her a little angry
+  react('angry',2.6);setAnger(0.34);sfx.huff();
+  say(rnd(["I won't talk to you! 😤","Hmph! I'm not talking to you anymore 😤","Don't talk to me! 😒","Why would you do that?! 😤","Go away, I'm angry 😤"]),'mad',2.6);
 }
 // --- Chini ---
 function teaseCat(){
@@ -629,8 +680,140 @@ function tossCat(v){
   setAnger(1);say(rnd(['CHINI!!! 😱','NOOO! MY BABY!!','How DARE you!!! 😡']),'mad',2.4);sfx.mad();
 }
 function catBack(){ // safe in her arms again
+  if(K.rescue){K.rescue=false;catMood('purr',1.6);sfx.purr();
+    if(H.anger>0.25){say(rnd(['At least Chini cares about me! 😤','Only Chini loves me. Hmph! 😤']),'mad',2.4);return;}
+    react('love',2.4);say(rnd(['My hero, Chini! 🥰','You came to save me? 🥺💕','Chini saved me! 💕']),'love',2.4);return;}
   catMood('purr',1.6);sfx.purr();
   say(rnd(['My poor baby… 🥺','It\'s okay Chini, I\'m here.','Never do that again!! 😡']),H.anger>0.5?'mad':'',2.4);
+}
+
+// ---------------- toys: Chini plays, Pushpita is free ----------------
+const PLAY={x0:-2.9,x1:2.9,z0:-2.1,z1:2.3}, BOXP=new THREE.Vector3(1.95,0,0.95), _Y=new THREE.Vector3(0,1,0);
+function makeToys(){
+  const ball=new THREE.Group(),yarn=MS('#e8507a',{roughness:1}),yarn2=MS('#c23a62',{roughness:1});
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(0.15,24,18),yarn));
+  for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.011,6,40),yarn2);r.rotation.set(i*0.9,i*1.7,i*0.4);ball.add(r);}
+  const mouse=new THREE.Group(),grey=MS('#a3a8b2',{roughness:0.9}),pink=MS('#f5a3b5');
+  const mb=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),grey);mb.scale.set(0.085,0.07,0.15);mb.position.y=0.07;mouse.add(mb);
+  for(const sd of[-1,1]){const e=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.012,16),pink);e.rotation.x=Math.PI/2;e.position.set(sd*0.05,0.13,0.07);mouse.add(e);
+    const ey=new THREE.Mesh(new THREE.SphereGeometry(0.012,8,8),MS('#222222'));ey.position.set(sd*0.035,0.1,0.12);mouse.add(ey);}
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,8),pink);nose.position.set(0,0.07,0.15);mouse.add(nose);
+  mouse.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,0.05,-0.14],[0.04,0.04,-0.24],[-0.03,0.04,-0.32],[0.02,0.06,-0.4]].map(a=>new THREE.Vector3(...a))),16,0.008,5),pink));
+  for(const [c,x,ry] of[['#ff6fa8',0.0,-0.3],['#8fd3ff',0.04,0.4]]){const f=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),MS(c,{roughness:1}));f.scale.set(0.03,0.012,0.09);f.position.set(x,0.07,-0.47);f.rotation.set(-0.4,ry,0);mouse.add(f);}
+  const key=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.01,6,16),MS('#d8a640',{metalness:0.6,roughness:0.35}));key.position.set(0,0.165,-0.03);mouse.add(key);
+  const box=new THREE.Group(),card=MS('#c99a62',{roughness:1}),cardD=MS('#a87a48',{roughness:1});
+  const W=0.95,D=0.75,Hb=0.48,t=0.025;
+  const pl=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||card);b.position.set(x,y,z);box.add(b);return b;};
+  pl(W,t,D,0,t/2,0,cardD);pl(W,Hb,t,0,Hb/2,D/2);pl(W,Hb,t,0,Hb/2,-D/2);pl(t,Hb,D,W/2,Hb/2,0);pl(t,Hb,D,-W/2,Hb/2,0);
+  for(const sd of[-1,1]){const f=new THREE.Group();f.position.set(0,Hb,sd*D/2);f.rotation.x=-sd*0.5;box.add(f);const m=new THREE.Mesh(new THREE.BoxGeometry(W,t,D*0.42),card);m.position.z=sd*D*0.21;f.add(m);
+    const g=new THREE.Group();g.position.set(sd*W/2,Hb,0);g.rotation.z=sd*0.5;box.add(g);const n=new THREE.Mesh(new THREE.BoxGeometry(W*0.36,t,D),card);n.position.x=sd*W*0.18;g.add(n);}
+  const lbl=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.13),new THREE.MeshBasicMaterial({map:labelTex('CHINI ♥','#f3e3cc','#8a5a30',256,80,'bold 38px sans-serif')}));lbl.position.set(0,0.26,D/2+0.015);box.add(lbl);
+  return {ball,mouse,box,key};}
+const TOYS=makeToys();
+for(const k of['ball','mouse','box']){const o=TOYS[k];o.visible=false;shadowAll(o);o.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.userData.noPick=true;}});scene.add(o);}
+const TOY={kind:null,pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,wind:0,air:false,flip:0,flipA:0,dir(){return new THREE.Vector3(Math.sin(this.yaw),0,Math.cos(this.yaw));}};
+Object.assign(H,{hands:0,kiss:0,hug:false,hugH:0,sweetT:6,sweetFirst:false,fr:0});
+Object.assign(K,{ph:'',phT:0,rest:0,paw:0,crouch:0,moving:false,toPlay:false,rescue:false,jump:null});
+// she is free while Chini plays (K.toPlay: Chini's jumps while playing count too)
+const free=()=>(K.mode==='play'||K.mode==='jump'&&K.toPlay)&&!K.rescue;
+const inPlay=(p,m)=>{p.x=clamp(p.x,PLAY.x0+m,PLAY.x1-m);p.z=clamp(p.z,PLAY.z0+m,PLAY.z1-m);return p;};
+function awayFromHer(p,r){const dx=p.x-H.pos.x,dz=p.z-H.pos.z,d=Math.hypot(dx,dz);if(d<r){if(d<1e-3){p.x=H.pos.x+r;return p;}p.x=H.pos.x+dx/d*r;p.z=H.pos.z+dz/d*r;}return p;}
+function randomSpot(){for(let i=0;i<40;i++){const p=new THREE.Vector3(PLAY.x0+0.5+Math.random()*(PLAY.x1-PLAY.x0-1),0,PLAY.z0+0.5+Math.random()*(PLAY.z1-PLAY.z0-1));
+  if(Math.hypot(p.x,p.z-0.85)>1.6&&p.distanceTo(BOXP)>0.9)return p;}return new THREE.Vector3(-2,0,1.2);}
+function jumpTo(to,h,dur,then){const yaw=Math.hypot(to.x-K.pos.x,to.z-K.pos.z)>0.05?Math.atan2(to.x-K.pos.x,to.z-K.pos.z):K.yaw;
+  K.mode='jump';K.jump={from:K.pos.clone(),to:to.clone(),t:0,dur,h,q0:K.q.clone(),q1:new THREE.Quaternion().setFromAxisAngle(_Y,yaw),yaw,then};}
+function giveToy(kind){
+  show(null);ac();
+  // play area fits the screen (narrow on phones)
+  const hw=camera.position.distanceTo(LOOK)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;PLAY.x1=clamp(hw-0.45,1.7,2.9);PLAY.x0=-PLAY.x1;BOXP.x=Math.min(1.95,PLAY.x1-0.45);
+  if(H.anger>0.25){say(rnd(["Not now… I'm still upset 😤",'Hmph. No toys now.']),'mad');return;}
+  if(H.air||!(K.mode==='held'||free())){say('Wait… where is Chini? 🐾');return;}
+  const wasInBox=K.mode==='play'&&K.ph==='inbox';
+  for(const k of['ball','mouse','box'])TOYS[k].visible=k===kind;
+  TOY.kind=kind;TOY.vel.set(0,0,0);TOY.air=false;TOY.flip=0;TOY.flipA=0;
+  if(kind==='box'){TOY.pos.copy(BOXP);TOY.yaw=-0.35;}
+  else{TOY.pos.copy(randomSpot());TOY.yaw=Math.random()*6.28;
+    if(kind==='ball'){TOY.pos.y=2.2;TOY.air=true;TOY.vel.set((Math.random()-.5)*1.5,0,(Math.random()-.5)*1.5);}else TOY.wind=5;}
+  const T=TOYS[kind];T.position.copy(TOY.pos);T.rotation.set(0,TOY.yaw,0);
+  K.ph='chase';K.phT=0;
+  if(K.mode==='held'){
+    const d=TOY.pos.clone().sub(H.pos);d.y=0;d.normalize();
+    const land=inPlay(H.pos.clone().add(new THREE.Vector3(d.x*1.1,0,0.6+d.z*0.5)),0.3);land.y=0;
+    K.toPlay=true;K.rescue=false;jumpTo(land,0.7,0.55,()=>{K.mode='play';});sfx.meow();
+    say(rnd(['Go play, Chini! 🐾','Look Chini, a toy! 😺']),'',1.8);H.sweetT=2.2;H.sweetFirst=true;
+  }else{
+    const go=()=>{K.mode='play';K.ph='chase';K.phT=0;};
+    if(K.mode==='jump')K.jump.then=go; // mid-pounce: land, then go for the new toy
+    else if(wasInBox){const o=K.pos.clone();o.y=0;o.x-=0.95;jumpTo(inPlay(o,0.3),0.7,0.5,go);}
+    sfx.mrrp();say(rnd(['A new toy, Chini! 😺','Ooh, look at that! 🐾']),'',1.6);}
+}
+// tossing her while Chini plays: Chini drops the toy and runs back to her
+function rescueCat(){K.rescue=true;K.toPlay=false;catMood('normal',0);sfx.meow();
+  const inBox=K.mode==='play'&&K.ph==='inbox',to=K.pos.clone();to.y=0;const d=H.pos.clone().sub(to);d.y=0;
+  if(d.length()>0.01)to.addScaledVector(d.normalize(),inBox?0.95:0.3);
+  if(inBox||K.mode==='jump'||K.pos.y>0.05)jumpTo(to,0.6,0.45,()=>{K.mode='walk';});else K.mode='walk';}
+function romanticTease(){const r=Math.random(),hp=()=>P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0));
+  if(r<0.3){react('love',2.4);say(rnd(["Now it's just us… 🙈",'You keep looking at me… 😳💕','Hehe, you 💕']),'love');sfx.love();puffHearts(hp(),3);H.hop=0.4;}
+  else if(r<0.55){react('shy',2.4);say(rnd(['Stop staring… 🙈','Ki dekho? 🙈',"You're making me blush… 😳"]),'love');sfx.love();}
+  else if(r<0.78){H.kiss=1.4;H.kissPuffed=false;react('kiss',1.4);say('Mwah! 😘','love',1.6);sfx.love();}
+  else{H.hands=3;react('sweet',3);say(rnd(['Hold my hand? 🙈','Come, walk with me… 💕']),'love',2.6);sfx.love();}}
+const turnTo=(y,dt,k)=>{let a=y-K.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));K.yaw+=a*Math.min(1,dt*(k||10));K.q.setFromAxisAngle(_Y,K.yaw);};
+function catWalk(target,speed,dt){const d=target.clone().sub(K.pos);d.y=0;const L=d.length();
+  if(L>0.03){K.pos.addScaledVector(d.normalize(),Math.min(L,dt*speed));K.pos.y=0;awayFromHer(K.pos,0.72);turnTo(Math.atan2(d.x,d.z),dt);K.walkT+=dt*speed*5.4;K.moving=true;}return L;}
+function playCat(dt){
+  K.phT+=dt;const tp=TOY.pos,to=tp.clone().sub(K.pos);to.y=0;const dist=to.length(),look=Math.atan2(to.x,to.z);
+  if(TOY.kind==='ball'){
+    if(K.ph==='chase'){
+      if(TOY.air&&dist<0.6){turnTo(look,dt);return;}
+      const goal=tp.clone().addScaledVector(to.clone().normalize(),-0.36);goal.y=0;inPlay(goal,0.1);
+      if(catWalk(goal,3.0,dt)<0.12||dist<0.45&&!TOY.air){K.ph='bat';K.phT=0;K.hit=false;}}
+    else if(K.ph==='bat'){turnTo(look,dt);K.paw=Math.sin(Math.min(1,K.phT/0.32)*Math.PI);
+      if(!K.hit&&K.phT>0.15){K.hit=true;const a=look+(Math.random()-.5)*1.4,sp=2.2+Math.random()*1.6;
+        TOY.vel.set(Math.sin(a)*sp,Math.random()<0.3?2.4:0,Math.cos(a)*sp);if(TOY.vel.y>0)TOY.air=true;if(Math.random()<0.4)sfx.mrrp();}
+      if(K.phT>0.42){K.ph=Math.random()<0.22?'rest':'chase';K.phT=0;K.rest=1+Math.random()*1.5;}}
+    else{turnTo(look,dt,4);if(K.phT>K.rest){K.ph='chase';K.phT=0;}}
+  }else if(TOY.kind==='mouse'){
+    if(K.ph==='chase'){if(dist>1.1)catWalk(tp,2.4,dt);else{K.ph='crouch';K.phT=0;}}
+    else if(K.ph==='crouch'){turnTo(look,dt);K.crouch=1;
+      if(K.phT>0.6){const aim=tp.clone().addScaledVector(TOY.dir(),TOY.wind>0&&!TOY.air?0.4:0);aim.y=0;inPlay(aim,0.2);
+        jumpTo(aim,0.55,0.45,()=>{K.mode='play';K.ph='rest';K.phT=0;K.rest=0.8+Math.random();
+          const aw=TOY.pos.clone().sub(K.pos);aw.y=0;
+          if(aw.length()<0.7){const a=Math.random()*6.28;TOY.vel.set(Math.sin(a)*1.6,2.8,Math.cos(a)*1.6);TOY.air=true;TOY.flip=1;TOY.wind=4+Math.random()*3;sfx.mrrp();}});}}
+    else{turnTo(look,dt,4);if(K.phT>K.rest){K.ph='chase';K.phT=0;}}
+  }else if(TOY.kind==='box'){
+    if(K.ph==='chase'){const side=K.pos.clone().sub(BOXP);side.y=0;if(side.length()<0.01)side.set(0,0,1);
+      const front=inPlay(BOXP.clone().addScaledVector(side.normalize(),0.9),0.2);front.y=0;
+      if(catWalk(front,2.6,dt)<0.1){K.ph='jumpin';jumpTo(BOXP.clone().setY(0.03),0.8,0.5,()=>{K.mode='play';K.ph='inbox';K.phT=0;K.rest=7+Math.random()*5;sfx.mrrp();});}}
+    else if(K.ph==='inbox'){const c=K.phT%3.2,duck=c>2.1&&c<2.9;K.pos.y=lerp(K.pos.y,duck?-0.42:0.03,Math.min(1,dt*10));
+      if(c<dt)sfx.mrrp();
+      turnTo(Math.atan2(camera.position.x-K.pos.x,camera.position.z-K.pos.z)+Math.sin(K.phT*0.7)*0.8,dt,3);
+      if(K.phT>K.rest){const a=K.phT*2.3,out=awayFromHer(inPlay(BOXP.clone().add(new THREE.Vector3(Math.sin(a)*1.15,0,Math.cos(a)*1.15)),0.3),1.2);out.y=0;
+        K.ph='out';jumpTo(out,0.75,0.5,()=>{K.mode='play';K.ph='rest';K.phT=0;K.rest=1.5+Math.random()*1.5;});}}
+    else{if(K.phT>K.rest){K.ph='chase';K.phT=0;}}
+  }
+}
+function updateToy(dt){
+  if(!TOY.kind)return;const T=TOYS[TOY.kind];
+  if(TOY.kind==='box'){T.position.copy(TOY.pos);T.rotation.set(0,TOY.yaw,0);return;}
+  const ball=TOY.kind==='ball',r=ball?0.15:0;
+  if(!ball&&!TOY.air){
+    if(TOY.wind>0){TOY.wind-=dt; // wind-up mouse: runs and wiggles, turns away from walls, her and the box
+      let turn=Math.sin(tAll*2.3)*1.2;const ah=TOY.pos.clone().addScaledVector(TOY.dir(),0.6);
+      if(ah.x<PLAY.x0+0.3||ah.x>PLAY.x1-0.3||ah.z<PLAY.z0+0.3||ah.z>PLAY.z1-0.3||Math.hypot(ah.x-H.pos.x,ah.z-H.pos.z)<1.0||ah.distanceTo(BOXP)<0.7)turn+=3.2;
+      TOY.yaw+=turn*dt;const sp=0.9*Math.min(1,TOY.wind);TOY.vel.set(Math.sin(TOY.yaw)*sp,0,Math.cos(TOY.yaw)*sp);}
+    else TOY.vel.set(0,0,0);}
+  if(TOY.air)TOY.vel.y-=G*dt;
+  TOY.pos.addScaledVector(TOY.vel,dt);
+  if(TOY.pos.y<=r){TOY.pos.y=r;if(TOY.vel.y<-1.5)TOY.vel.y*=-0.45;else{TOY.vel.y=0;TOY.air=false;TOY.flip=0;TOY.flipA=0;}}
+  if(ball&&!TOY.air)TOY.vel.multiplyScalar(Math.max(0,1-dt*1.1));
+  if(TOY.pos.x<PLAY.x0+r){TOY.pos.x=PLAY.x0+r;TOY.vel.x=Math.abs(TOY.vel.x)*0.6;} if(TOY.pos.x>PLAY.x1-r){TOY.pos.x=PLAY.x1-r;TOY.vel.x=-Math.abs(TOY.vel.x)*0.6;}
+  if(TOY.pos.z<PLAY.z0+r){TOY.pos.z=PLAY.z0+r;TOY.vel.z=Math.abs(TOY.vel.z)*0.6;} if(TOY.pos.z>PLAY.z1-r){TOY.pos.z=PLAY.z1-r;TOY.vel.z=-Math.abs(TOY.vel.z)*0.6;}
+  if(!H.air){const dx=TOY.pos.x-H.pos.x,dz=TOY.pos.z-H.pos.z,d=Math.hypot(dx,dz);
+    if(d<0.75&&d>1e-4){const nx=dx/d,nz=dz/d;TOY.pos.x=H.pos.x+nx*0.75;TOY.pos.z=H.pos.z+nz*0.75;const vn=TOY.vel.x*nx+TOY.vel.z*nz;if(vn<0){TOY.vel.x-=1.6*vn*nx;TOY.vel.z-=1.6*vn*nz;}}}
+  T.position.copy(TOY.pos);
+  if(ball){const sp=Math.hypot(TOY.vel.x,TOY.vel.z);if(sp>1e-3)T.quaternion.premultiply(_q.setFromAxisAngle(_v.set(TOY.vel.z/sp,0,-TOY.vel.x/sp),sp*dt/0.15));}
+  else{if(TOY.flip)TOY.flipA+=dt*12;T.rotation.set(TOY.flipA,TOY.yaw,0);
+    if(TOY.wind>0&&!TOY.air){T.position.y+=Math.abs(Math.sin(tAll*30))*0.008;TOYS.key.rotation.z+=dt*8;}}
 }
 
 // ---------------- input: tap / flick / tail pull / stroke ----------------
@@ -658,9 +841,10 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const l=drag.pts[drag.pts.
   drag.pts.push([e.clientX,e.clientY,performance.now()]);if(drag.pts.length>12)drag.pts.shift();
   if(drag.who==='tail'){const base=C.root.localToWorld(C.tailBase.clone());K.pull.tip=worldOnPlane(e.clientX,e.clientY,base);
     if(!drag.pulled&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>28){drag.pulled=true;tailPullStart();}}
-  else if(drag.who==='cat'&&K.mode==='held'){const dt=(performance.now()-l[2])/1000||0.016;if(d/dt<650){drag.stroke+=d;if(drag.stroke>110){drag.stroke=0;petCat();}}}
+  else if(drag.who==='cat'&&(K.mode==='held'||K.mode==='play')){const dt=(performance.now()-l[2])/1000||0.016;if(d/dt<650){drag.stroke+=d;if(drag.stroke>110){drag.stroke=0;petCat();}}}
 });
 function endDrag(e){if(!drag)return;const g=drag;drag=null;
+  if(g.hug){H.hug=false;react('shy',2);say(rnd(['Hehe… 🙈','That was nice… 💕']),'love');return;}
   if(g.who==='tail'){K.pull=null;if(g.pulled){catMood('hiss',1.4);sfx.hiss();}else teaseCat();return;}
   const now=performance.now();let a=g.pts[0];for(const p of g.pts)if(now-p[2]<110){a=p;break;}
   const dt=Math.max(0.016,(now-a[2])/1000),vx=(e.clientX-a[0])/dt,vy=(e.clientY-a[1])/dt,sp=Math.hypot(vx,vy);
@@ -669,11 +853,12 @@ function endDrag(e){if(!drag)return;const g=drag;drag=null;
   const v=new THREE.Vector3(clamp(vx*0.0045,-7,7),clamp(5+Math.max(0,-vy)*0.006,5,12),clamp(vy*0.0015,-2,2));
   if(g.who==='her'){if(flick)tossHer(v);else if(tap)teaseHer();}
   else if(g.who==='cat'){if(flick)tossCat(v.multiplyScalar(1.15));else if(tap)teaseCat();}}
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>{drag=null;K.pull=null;});
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>{drag=null;K.pull=null;H.hug=false;});
 
 // ---------------- buttons ----------------
-const show=id=>{for(const o of['oHelp','oAbout'])$(o).classList.toggle('hidden',o!==id);};
-$('bHelp').onclick=()=>show('oHelp');$('bAbout').onclick=()=>show('oAbout');
+const show=id=>{for(const o of['oHelp','oAbout','oToys'])$(o).classList.toggle('hidden',o!==id);};
+$('bHelp').onclick=()=>show('oHelp');$('bToys').onclick=()=>show('oToys');
+document.querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>giveToy(b.dataset.toy));$('bAbout').onclick=()=>show('oAbout');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(null));
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'🔇':'🔊';};
 try{if(!localStorage.getItem('pc_seen')){show('oHelp');localStorage.setItem('pc_seen','1');}}catch(e){}
@@ -691,6 +876,7 @@ function pickFace(){
   if(a>0.78)return 'furious'; if(a>0.5)return 'vangry';
   if(a>0.25&&!(H.exprT>0&&['angry','huff'].includes(H.expr)))return 'angry';
   if(H.exprT>0&&H.expr)return H.expr;
+  if(free()&&a<0.06)return H.blinking>0?'blink':'sweet';
   if(a>0.06)return 'huff';
   if(K.purr>0)return 'happy';
   return H.blinking>0?'blink':'normal';}
@@ -698,6 +884,12 @@ function armTargets(){
   // per arm: [hand target, elbow pole] in her body space (left, right)
   const rest=sd=>[[sd*0.84,1.1,0.16],[sd*0.4,0,-1]];
   if(H.air&&!(K.mode==='held'))return [[[-1.3,2.7,0.25],[-0.3,0,-1]],[[1.3,2.7,0.25],[0.3,0,-1]]];
+  if(free()){
+    if(H.hug)return [[[-0.85,2.05,0.8],[-1,-0.4,-0.6]],[[0.85,2.05,0.8],[1,-0.4,-0.6]]];      // open arms: a hug
+    const back=sd=>[[sd*0.45,1.25,-0.65],[sd,0,0.2]];                                          // hands behind her back, shy
+    if(H.hands>0)return [[[-0.32,1.7,1.0],[-1,-0.7,-0.2]],[[0.32,1.7,1.0],[1,-0.7,-0.2]]];    // reaching for your hands
+    if(H.kiss>0)return [back(-1),H.kiss>0.7?[[0.15,2.6,0.75],[1,-1,0]]:[[0.8,2.3,1.05],[1,-0.6,-0.4]]]; // blow a kiss
+    return [back(-1),back(1)];}
   if(K.mode==='fly'||K.mode==='floor'||K.mode==='walk')return [[[-0.42,1.75,0.98],[-1,-0.6,-0.3]],[[0.42,1.75,0.98],[1,-0.6,-0.3]]]; // reaching for her cat
   if(K.mode==='held'&&K.pose==='hands')return [[[-0.5,1.5,0.74],[-1,-0.7,-0.2]],[[0.52,1.52,0.76],[1,-0.7,-0.2]]];
   if(K.mode==='held'&&K.pose==='shoulder')return [rest(-1),[[0.98,1.95,0.34],[1,-0.8,-0.2]]];
@@ -736,10 +928,11 @@ function tailPoints(dt){
 function update(dt){
   tAll+=dt;
   // anger cools down by itself (not while the cat is away or the tail is held)
-  if(K.mode==='held'&&!K.pull){H.calmT-=dt;if(H.calmT<0)H.anger=Math.max(0,H.anger-dt*(H.anger>0.5?0.06:0.045));}
+  if((K.mode==='held'||free())&&!K.pull){H.calmT-=dt;if(H.calmT<0)H.anger=Math.max(0,H.anger-dt*(H.anger>0.5?0.06:0.045));}
   if(K.pull&&drag&&drag.pulled){H.anger=Math.min(0.88,H.anger+dt*0.12);H.calmT=3.5;if(Math.random()<dt*0.8)sfx.yowl();}
   H.exprT-=dt;K.moodT-=dt;K.purr-=dt;H.laugh-=dt;H.hop=Math.max(0,H.hop-dt);
-  if(K.moodT<=0&&K.mode==='held')K.mood='normal';
+  if(K.moodT<=0&&(K.mode==='held'||K.mode==='play'))K.mood='normal';
+  H.hands-=dt;H.kiss-=dt;
   if(sayT>0){sayT-=dt;if(sayT<=0)sayEl.style.opacity=0;}
   // blink
   H.blinkT-=dt;if(H.blinkT<0){H.blinking=0.13;H.blinkT=2.5+Math.random()*3;}H.blinking-=dt;
@@ -750,15 +943,27 @@ function update(dt){
     if(H.pos.x<-2.3){H.pos.x=-2.3;H.vel.x=Math.abs(H.vel.x)*0.5;} if(H.pos.x>2.3){H.pos.x=2.3;H.vel.x=-Math.abs(H.vel.x)*0.5;}
     if(H.pos.z<ROOM.z0+0.5){H.pos.z=ROOM.z0+0.5;H.vel.z*=-0.5;} if(H.pos.z>1.0){H.pos.z=1.0;H.vel.z*=-0.5;}
     if(H.pos.y<=0&&H.vel.y<0){H.pos.y=0;if(H.vel.y<-7){H.vel.y*=-0.28;H.vel.x*=0.5;sfx.thud();}else{H.vel.set(0,0,0);herLanded();}}}
-  else{const d=Math.hypot(H.pos.x,H.pos.z);if(d>0.02){const s=Math.min(d,dt*1.8);H.pos.x-=H.pos.x/d*s;H.pos.z-=H.pos.z/d*s;H.walk+=dt*9;}else H.walk=0;
+  else{const gz=free()?0.85:0,ex=-H.pos.x,ez=gz-H.pos.z,d=Math.hypot(ex,ez);if(d>0.02){const s=Math.min(d,dt*1.8);H.pos.x+=ex/d*s;H.pos.z+=ez/d*s;H.walk+=dt*9;}else H.walk=0;
     H.spin=lerp(H.spin,0,Math.min(1,dt*10));}
-  P.root.position.copy(H.pos);P.root.rotation.set(0,-0.2,H.air?H.spin:0);
-  const walking=!H.air&&Math.hypot(H.pos.x,H.pos.z)>0.02;
+  P.root.position.copy(H.pos);P.root.rotation.set(0,FACEYAW,H.air?H.spin:0);
+  const walking=!H.air&&H.walk>0;
   P.legs[0].rotation.x=walking?Math.sin(H.walk)*0.6:(H.air?0.5:0);P.legs[1].rotation.x=walking?-Math.sin(H.walk)*0.6:(H.air?-0.4:0);
   const breathe=Math.sin(tAll*2.2)*0.012, hopY=H.hop>0?Math.sin(H.hop/0.4*Math.PI)*0.25:0;
   P.body.position.y=hopY+(H.laugh>0?Math.abs(Math.sin(tAll*18))*0.05:0);P.body.scale.set(1,1+breathe,1);
   // furious: she shakes a little; stamping when the cat is away
   const rage=H.anger>0.78?1:0;P.body.position.x=rage?Math.sin(tAll*40)*0.025:0;
+  // free (Chini is playing): shy sway, sweet words now and then, hug while you hold her, blown kiss hearts
+  H.fr=lerp(H.fr,free()&&!H.air?1:0,Math.min(1,dt*3));P.body.rotation.y=H.fr*Math.sin(tAll*0.8)*0.12;P.body.rotation.z=H.fr*Math.sin(tAll*1.6)*0.03;
+  if(free()&&!H.air){
+    if(drag&&drag.who==='her'&&!drag.hug&&drag.path<14&&performance.now()-drag.t0>550){drag.hug=true;H.hug=true;H.hugH=0;say(rnd(['Come here… 🤗💕','A hug? Okay… 🙈💕']),'love',3);sfx.love();}
+    if(H.hug){react('love',0.3);H.hugH-=dt;if(H.hugH<0){H.hugH=0.55;puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,0.6,0.6)),1);}}
+    if(H.kiss>0&&H.kiss<0.7&&!H.kissPuffed){H.kissPuffed=true;puffHearts(P.arms[1].hand.getWorldPosition(V()),3);}
+    H.sweetT-=dt;
+    if(H.sweetT<0&&!H.hug){H.sweetT=7+Math.random()*5;const first=H.sweetFirst;H.sweetFirst=false;
+      if(first||sayT<=0&&H.exprT<=0){react(rnd(['shy','sweet','love']),2.2);
+        say(rnd(first?['Finally, some time with you… 🙈',"Chini is busy… so it's just us 💕"]:["Now it's just us… 🙈",'Hi… 💕',"You're still here? 😳💕",'I like this… 🙈']),'love',2.4);
+        sfx.love();puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),2);}}
+  }else H.hug=false;
   // arms
   const at=armTargets(),ak=Math.min(1,dt*9);for(let i=0;i<2;i++){const a=P.arms[i];a.T.lerp(_v.set(...at[i][0]),ak);a.Pl.lerp(_v2.set(...at[i][1]),ak);solveArm(a);}
   // head: keep the drawing facing the camera, small sway / laugh / no-no shake
@@ -779,12 +984,12 @@ function update(dt){
   $('vig').style.opacity=(glow*glow*0.55*pulse).toFixed(3);
   // hearts
   for(const h of hearts){h.t+=dt;if(h.t<1.4){h.s.position.copy(h.p).add(new THREE.Vector3(Math.sin(h.t*5)*0.1,h.t*1.2,0));h.s.material.opacity=1-h.t/1.4;}else h.s.material.opacity=0;}
-  updateCat(dt);
+  updateToy(dt);updateCat(dt);
   // speech bubble above her head
   const top=hw.clone().add(new THREE.Vector3(0,1.75,0)).project(camera);sayEl.style.left=((top.x+1)/2*innerWidth)+'px';sayEl.style.top=((1-top.y)/2*innerHeight)+'px';
 }
 function updateCat(dt){
-  P.root.updateMatrixWorld(true);
+  P.root.updateMatrixWorld(true);K.moving=false;K.paw=0;K.crouch=0;
   const anc=catTargetAnchor();
   if(K.mode==='held'){
     anc.getWorldPosition(K.pos);anc.getWorldQuaternion(K.q);
@@ -797,14 +1002,23 @@ function updateCat(dt){
   }else if(K.mode==='fly'){
     K.vel.y-=G*dt;K.pos.addScaledVector(K.vel,dt);
     _q.setFromEuler(_e.set(K.spin.x*dt,K.spin.y*dt,K.spin.z*dt));K.q.multiply(_q);
+    if(K.vel.y<0){ // falling: a cat twists round so its feet point down
+      K.spin.multiplyScalar(Math.max(0,1-dt*6));
+      const f=new THREE.Vector3(0,0,1).applyQuaternion(K.q);f.y=0;const yaw=f.lengthSq()>1e-4?Math.atan2(f.x,f.z):K.yaw;
+      K.q.slerp(_q2.setFromAxisAngle(_Y,yaw),Math.min(1,dt*(K.pos.y<1.5?14:7)));}
     if(K.pos.x<ROOM.x0){K.pos.x=ROOM.x0;K.vel.x=Math.abs(K.vel.x)*0.6;} if(K.pos.x>ROOM.x1){K.pos.x=ROOM.x1;K.vel.x=-Math.abs(K.vel.x)*0.6;}
     if(K.pos.z<ROOM.z0){K.pos.z=ROOM.z0;K.vel.z=Math.abs(K.vel.z)*0.6;} if(K.pos.z>ROOM.z1){K.pos.z=ROOM.z1;K.vel.z=-Math.abs(K.vel.z)*0.6;}
     if(K.pos.y>7){K.pos.y=7;K.vel.y=-Math.abs(K.vel.y)*0.3;}
     if(K.pos.y<=0&&K.vel.y<0){K.pos.y=0;
-      if(K.vel.y<-6){K.vel.y*=-0.35;K.vel.x*=0.6;K.vel.z*=0.6;K.spin.multiplyScalar(0.5);sfx.thud();}
+      if(K.vel.y<-6){K.vel.y*=-0.35;K.vel.x*=0.6;K.vel.z*=0.6;K.spin.set(0,(Math.random()-.5)*2,0);sfx.thud();}
       else{K.mode='floor';K.landT=0;K.vel.set(0,0,0);catMood('hiss',1.4);sfx.hiss();
         // lands on its feet, facing her
         K.yaw=Math.atan2(H.pos.x-K.pos.x,H.pos.z-K.pos.z);K.q.setFromAxisAngle(new THREE.Vector3(0,1,0),K.yaw);}}
+  }else if(K.mode==='jump'){
+    const j=K.jump;j.t+=dt/j.dur;const t=Math.min(1,j.t);
+    K.pos.lerpVectors(j.from,j.to,t);K.pos.y+=Math.sin(t*Math.PI)*j.h;K.q.copy(j.q0).slerp(j.q1,Math.min(1,t*1.6));
+    if(t>=1){K.pos.copy(j.to);K.q.copy(j.q1);K.yaw=j.yaw;K.jump=null;if(j.then)j.then();}
+  }else if(K.mode==='play'){playCat(dt);
   }else if(K.mode==='floor'){
     K.landT+=dt;if(K.landT>1.5){K.mode='walk';catMood('annoyed',9);}
   }else if(K.mode==='walk'){
@@ -814,8 +1028,8 @@ function updateCat(dt){
   }
   C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);
   // body bits
-  const wk=K.mode==='walk';C.paws.forEach((p,i)=>{p.position.y=0.07+(wk?Math.max(0,Math.sin(K.walkT+(i%2?Math.PI:0)+(i>1?Math.PI:0)))*0.08:0);});
-  const breathe=1+Math.sin(tAll*3)*0.02+(K.purr>0?Math.sin(tAll*40)*0.012:0);C.body.scale.set(1,breathe,1);
+  const wk=K.mode==='walk'||K.moving;C.paws.forEach((p,i)=>{p.position.y=0.07+(wk?Math.max(0,Math.sin(K.walkT+(i%2?Math.PI:0)+(i>1?Math.PI:0)))*0.08:0)+(i===3?K.paw*0.16:0);});
+  const breathe=1+Math.sin(tAll*3)*0.02+(K.purr>0?Math.sin(tAll*40)*0.012:0);C.body.scale.set(1,breathe*(K.crouch?0.82:1),1);
   let shake=0;if(K.shake>0){K.shake-=dt;shake=Math.sin(tAll*60)*0.04;}
   C.body.position.x=shake;
   const m=K.mood, angry=m==='hiss'||m==='annoyed'||m==='scared';
@@ -828,6 +1042,7 @@ function updateCat(dt){
   // head looks at the camera when held, at her when on the floor
   let hy=0,hx=0;
   if(K.mode==='held'&&K.pose==='hands'){hy=-1.05;hx=-0.15;} else if(K.mode==='held'){hy=-0.15;hx=0.1;}
+  if(K.mode==='play'&&K.ph!=='inbox'&&TOY.kind){let a=Math.atan2(TOY.pos.x-K.pos.x,TOY.pos.z-K.pos.z)-K.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));hy=clamp(a,-1,1);hx=K.crouch?0.25:0.1;}
   if(K.purr>0)hx+=Math.sin(tAll*2)*0.12;
   C.head.rotation.y=lerp(C.head.rotation.y,hy,Math.min(1,dt*6));C.head.rotation.x=lerp(C.head.rotation.x,hx,Math.min(1,dt*6));
   C.head.rotation.z=angry?Math.sin(tAll*20)*0.05:Math.sin(tAll*1.1)*0.06;
@@ -842,6 +1057,6 @@ for(let i=0;i<40;i++){C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);ta
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
 Promise.all(Object.values(FACES).map(t=>t.userData.ready)).then(()=>{$('loading').remove();requestAnimationFrame(frame);});
-window.__H={H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
+window.__H={giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
 </script>
 </body></html>

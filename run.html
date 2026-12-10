@@ -57,6 +57,7 @@ canvas{display:block}
   <p style="font-size:13px;color:#8a5a64">Swipe ⬅️ ➡️ change lane · ⬆️ jump · ⬇️ slide<br>Keyboard: arrows or WASD, Space = jump</p>
   <p id="bestLine" style="font-size:13px"></p>
   <div class="row"><button class="btn" id="bPlay">Play</button></div>
+  <div class="row"><button class="btn small" id="bGoHome">🏠 Home</button></div>
   <div class="row"><button class="btn small" id="bHow">How to play</button><button class="btn small" id="bAbout">About</button></div>
 </div></div>
 
@@ -85,7 +86,7 @@ canvas{display:block}
   <h1 style="font-size:24px">Paused</h1>
   <p>Pushpita is catching her breath.</p>
   <div class="row"><button class="btn" id="bResume">Resume</button></div>
-  <div class="row"><button class="btn small" id="bQuit">Quit</button></div>
+  <div class="row"><button class="btn small" id="bQuit">Quit</button><button class="btn small" id="bGoHome2">🏠 Home</button></div>
 </div></div>
 
 <div class="overlay hidden" id="oOver"><div class="card">
@@ -582,7 +583,9 @@ updBest();
 $('bPlay').onclick=start;$('bAgain').onclick=start;
 $('bHow').onclick=()=>show('oHow');$('bAbout').onclick=()=>show('oAbout');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show('oStart'));
-$('bHome').onclick=()=>{state='start';newGame();setFace('normal');updBest();show('oStart')};
+// back to the home screen (local: home.html; online the home screen is index.html)
+const goHome=()=>{location.href=location.protocol==='file:'?'home.html':'./';};
+$('bHome').onclick=goHome;$('bGoHome').onclick=goHome;$('bGoHome2').onclick=goHome;
 $('bPause').onclick=togglePause;$('bResume').onclick=togglePause;
 $('bQuit').onclick=()=>{state='start';newGame();setFace('normal');updBest();show('oStart')};
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'🔇':'🔊'};
