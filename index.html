@@ -15,10 +15,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7e6ea;font-family:"S
 canvas{display:block}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;z-index:4;pointer-events:none}
 .top h1{margin:0;font-size:20px;color:#7a2430;text-shadow:0 1px 0 #fff;white-space:nowrap}
-@media (max-width:460px){.top h1{font-size:16px}.ibtn{min-width:34px;height:34px;font-size:16px}}
 .top div{pointer-events:auto;display:flex;gap:6px}
 .ibtn{border:0;background:#ffffffcc;border-radius:10px;font-size:18px;min-width:38px;height:38px;cursor:pointer;color:#7a2430;font-weight:700;font-family:inherit}
 .run{white-space:nowrap;background:#c41e4a;color:#fff;padding:0 14px;font-size:16px;text-decoration:none;display:flex;align-items:center;border-radius:10px;font-weight:700}
+@media (max-width:460px){.top h1{font-size:13px}.ibtn{min-width:30px;height:32px;font-size:15px;padding:0 2px}.top div{gap:3px}.run{padding:0 9px}.run span{display:none}.top{padding:8px}}
 #say{position:fixed;left:0;top:0;transform:translate(-50%,-100%);background:#fff;color:#5a1f2c;font-weight:700;font-size:17px;padding:8px 14px;border-radius:16px;box-shadow:0 4px 14px #7a243040;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
 #say:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:inherit;border-bottom:0}
 #say{border-color:#fff}
@@ -46,7 +46,7 @@ canvas{display:block}
 <div id="vig"></div>
 <div class="top">
   <h1>Pushpita &amp; Chini</h1>
-  <div><a class="ibtn run" href="run.html">🏃 Run</a><button class="ibtn" id="bToys" title="Toy basket">🧺</button><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
+  <div><a class="ibtn run" href="run.html">🏃<span>&nbsp;Run</span></a><button class="ibtn" id="bToys" title="Toy basket">🧺</button><button class="ibtn" id="bRini" title="Call Rini">💕</button><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
 </div>
 <div id="say"></div>
 
@@ -57,8 +57,9 @@ canvas{display:block}
   <p>🐱 <b>Tap Chini</b>: tease her cat</p>
   <p>〰️ <b>Drag Chini's tail</b>: pull the tail</p>
   <p>💨 <b>Flick Chini</b>: toss the cat</p>
-  <p>🤍 <b>Stroke Chini slowly</b>: pet her</p>
-  <p>🧺 <b>Toy basket</b>: give Chini a toy. While she plays, Pushpita is all yours 💕</p>
+  <p>🤍 <b>Stroke Chini slowly</b>: pet him</p>
+  <p>🧺 <b>Toy basket</b>: give Chini a toy. While he plays, Pushpita is all yours 💕</p>
+  <p>💕 <b>Call Rini</b>: Chini's girlfriend comes in through the window. Tap 💕 again to send her home</p>
   <p>📚 <b>Tap the bookshelf</b>: she reads and tells you a fun fact</p>
   <p>🤗 <b>Hold Pushpita</b> (while Chini plays): a hug</p>
   <p style="color:#c41e4a;font-weight:700">Careful. Chini is her baby.</p>
@@ -67,7 +68,7 @@ canvas{display:block}
 
 <div class="overlay hidden" id="oToys"><div class="card">
   <h2>Toy basket 🧺</h2>
-  <p>Give Chini a toy. She jumps down to play… and Pushpita is free 💕</p>
+  <p>Give Chini a toy. He jumps down to play… and Pushpita is free 💕</p>
   <div class="toys"><button class="toy" data-toy="ball">🧶<span>Yarn ball</span></button><button class="toy" data-toy="mouse">🐭<span>Wind-up mouse</span></button><button class="toy" data-toy="box">📦<span>Box</span></button></div>
   <button class="btn" data-close>Back</button>
 </div></div>
@@ -102,25 +103,40 @@ function beep(f,d,type,vol,at){ if(muted)return; try{const A=ac(),t=A.currentTim
   const o=A.createOscillator(),g=A.createGain(); o.type=type||'sine'; o.frequency.value=f;
   g.gain.setValueAtTime(vol||.08,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g); g.connect(A.destination); o.start(t); o.stop(t+d);}catch(e){} }
-function meow(pts,dur,vol){ if(muted)return; try{const A=ac(),t=A.currentTime;
-  const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';f.type='bandpass';f.Q.value=3;
-  o.frequency.setValueAtTime(pts[0],t);pts.forEach((p,i)=>i&&o.frequency.linearRampToValueAtTime(p,t+dur*i/(pts.length-1)));
-  f.frequency.setValueAtTime(1200,t);f.frequency.linearRampToValueAtTime(2200,t+dur*0.4);f.frequency.linearRampToValueAtTime(900,t+dur);
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+0.05);g.gain.setValueAtTime(vol||.25,t+dur*0.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(f);f.connect(g);g.connect(A.destination);o.start(t);o.stop(t+dur);}catch(e){} }
+// cat voice: a buzzy source through two moving "mouth" resonances, so it says "mee-ow" like a real cat
+// o: pitch (Hz points), dur, vol, vowel (formant path [[F1,F2],...]), trill (Hz purr-roll), breath
+const VOW={meow:[[380,2200],[780,1550],[520,950]],mew:[[420,2100],[700,1500]],mrrp:[[420,1500],[620,1250]],yowl:[[400,2000],[850,1500],[850,1450],[500,900]]};
+function catVoice(o,A){ if(muted&&!A)return; try{A=A||ac();const t=A.currentTime+(o.at||0),d=o.dur,p=o.pitch,F=VOW[o.vowel||'meow'];
+  const src=A.createOscillator();src.type='sawtooth';src.frequency.setValueAtTime(p[0],t);p.forEach((f,i)=>i&&src.frequency.linearRampToValueAtTime(f,t+d*i/(p.length-1)));
+  const vib=A.createOscillator(),vg=A.createGain();vib.frequency.value=5+Math.random()*2;vg.gain.value=p[0]*0.018;vib.connect(vg);vg.connect(src.frequency);
+  const env=A.createGain(),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;
+  for(let k=0;k<2;k++){const bp=A.createBiquadFilter(),g=A.createGain();bp.type='bandpass';bp.Q.value=k?8:4.5;g.gain.value=k?0.7:1;
+    bp.frequency.setValueAtTime(F[0][k],t);F.forEach((f,i)=>i&&bp.frequency.linearRampToValueAtTime(f[k],t+d*i/(F.length-1)));src.connect(bp);bp.connect(g);g.connect(env);}
+  let tr=null;if(o.trill){const am=A.createOscillator(),ag=A.createGain();am.frequency.value=o.trill;ag.gain.value=0.45;tr=A.createGain();tr.gain.value=0.55;am.connect(ag);ag.connect(tr.gain);env.connect(tr);tr.connect(lp);am.start(t);am.stop(t+d);}
+  else env.connect(lp);
+  const v=o.vol*1.5;lp.connect(A.destination);
+  env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(v,t+Math.min(0.07,d*0.2));env.gain.setValueAtTime(v,t+d*0.55);env.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  src.start(t);src.stop(t+d+0.02);vib.start(t);vib.stop(t+d+0.02);}catch(e){} }
 function noise(dur,type,freq,vol,am){ if(muted)return; try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*dur);
   const b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){let v=Math.random()*2-1;if(am)v*=0.5+0.5*Math.sin(i/A.sampleRate*Math.PI*2*am);d[i]=v;}
   const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=b;f.type=type;f.frequency.value=freq;
   g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(vol,t+dur*0.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   s.connect(f);f.connect(g);g.connect(A.destination);s.start(t);}catch(e){} }
+// r = voice: 1 Chini (lower), RINI_V Rini (higher); v = loudness scale
+const RINI_V=1.3;
 const sfx={
-  meow(){meow([520,820,600],0.45,.2)}, mrrp(){meow([600,760],0.22,.16)},
-  yowl(){meow([420,980,1050,520],1.0,.3)}, scream(){meow([700,1300,1200,600],0.9,.3)},
-  hiss(){noise(0.7,'highpass',2500,.22)}, purr(){noise(1.4,'lowpass',180,.5,24)},
+  meow(r=1,v=1){catVoice({pitch:[470*r,700*r,560*r],dur:0.62,vol:0.05*v})},
+  mew(r=1,v=1){catVoice({pitch:[600*r,720*r,640*r],dur:0.32,vol:0.035*v,vowel:'mew'})},
+  mrrp(r=1,v=1){catVoice({pitch:[480*r,580*r],dur:0.3,vol:0.035*v,vowel:'mrrp',trill:27})},
+  yowl(){catVoice({pitch:[430,850,900,480],dur:1.0,vol:0.08,vowel:'yowl'})}, scream(){catVoice({pitch:[620,1100,1050,600],dur:0.85,vol:0.09,vowel:'yowl'})},
+  hiss(){noise(0.7,'highpass',2500,.16)}, purr(v=1){noise(1.4,'lowpass',200,.28*v,25)},
   giggle(){[880,990,880,1100].forEach((f,i)=>beep(f,.09,'triangle',.05,i*.09))},
   love(){[660,880,1320].forEach((f,i)=>beep(f,.16,'sine',.06,i*.1))},
   huff(){beep(220,.18,'triangle',.07)}, mad(){beep(130,.35,'square',.07);beep(98,.4,'square',.06,.12)},
   whoosh(){noise(0.35,'bandpass',900,.12)}, thud(){beep(90,.2,'sine',.2)}};
+// play sounds: soft and only now and then (owner: too loud, too often)
+let chatT=0;
+function catChat(r,v){if(tAll<chatT)return;chatT=tAll+7+Math.random()*7;(Math.random()<0.5?sfx.mrrp:sfx.mew)(r,v);}
 
 // ---------------- renderer / scene ----------------
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -169,11 +185,12 @@ const skirt=new THREE.Mesh(new THREE.BoxGeometry(40,0.35,0.08),M('#fbfbfd'));ski
 // rug under her
 const rug=new THREE.Mesh(new THREE.CircleGeometry(2.3,48),M('#f7a8c0'));rug.rotation.x=-Math.PI/2;rug.position.set(0.2,0.01,0.3);rug.receiveShadow=true;scene.add(rug);
 const rug2=new THREE.Mesh(new THREE.RingGeometry(1.9,2.05,48),M('#fff0f5'));rug2.rotation.x=-Math.PI/2;rug2.position.set(0.2,0.015,0.3);scene.add(rug2);
-// window with night sky
+// window with night sky (Rini comes in through it)
+let WIN=null;
 {const sky=canvasTex(256,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2b3a7a');gr.addColorStop(1,'#8a7ab8');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.fillStyle='#fff7c8';g.beginPath();g.arc(180,70,30,0,7);g.fill();g.fillStyle='#4a4f92';g.beginPath();g.arc(194,62,26,0,7);g.fill();
   g.fillStyle='#fff';for(let i=0;i<40;i++){g.globalAlpha=Math.random()*0.8+0.2;g.fillRect(Math.random()*W,Math.random()*H*0.8,2,2);}g.globalAlpha=1;});
- const w=new THREE.Group();w.position.set(-3.4,3.6,FLOOR_Z0+0.05);
+ const w=new THREE.Group();w.position.set(-3.4,3.6,FLOOR_Z0+0.05);WIN=w;
  w.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:sky})));
  for(const[x,y,sx,sy]of[[0,1.12,2.44,0.14],[0,-1.12,2.44,0.14],[-1.15,0,0.14,2.4],[1.15,0,0.14,2.4],[0,0,0.08,2.2],[0,0,2.2,0.08]]){const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,0.12),M('#fbfbfd'));b.position.set(x,y,0.05);w.add(b);}
  const sill=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.12,0.45),M('#fbfbfd'));sill.position.set(0,-1.22,0.2);w.add(sill);
@@ -405,9 +422,261 @@ const FACEDEF={
   furious:['normal',{brows:'furious',eyes:'furious',mouth:'shout',red:0.8}],
   read:['normal',{eyes:'half'}], sweet:['normal',{blush:1}], kiss:['smile',{mouth:'pout',blush:2}]};
 const FACESVG={},FACES={};let fi=0;
-for(const k in FACEDEF){FACESVG[k]=face(FACEDEF[k][0],FACEDEF[k][1],'x'+(fi++));FACES[k]=svgTex(FACESVG[k]);}
+// front drawings keep the old head outline (the head mesh is now wider for the turn views; stray marks outside stay hidden)
+const HO_HAIR='M 200 48 C 116 48 82 118 86 200 C 88 240 100 262 112 272 L 288 272 C 300 262 312 240 314 200 C 318 118 284 48 200 48 Z',
+  HO_SKIN='M 200 100 C 266 100 296 151 295 210 C 294 262 259 308 200 319 C 141 308 106 262 105 210 C 104 151 134 100 200 100 Z';
+function clipFront(svg,id,down){return svg.replace(/(<svg[^>]*>)/,`$1<defs><clipPath id="${id}"><path d="${HO_HAIR}"/><path d="${HO_SKIN}"/>${down?`<path d="${HO_SKIN}" transform="matrix(1 0 0 0.88 0 46)"/>`:''}</clipPath></defs><g clip-path="url(#${id})">`).replace(/<\/svg>\s*$/,'</g></svg>');}
+for(const k in FACEDEF){FACESVG[k]=clipFront(face(FACEDEF[k][0],FACEDEF[k][1],'x'+(fi++)),'ho'+fi);FACES[k]=svgTex(FACESVG[k]);}
+// ---- turn views (approved 2026-12-11): 55 and 30 deg each way + looking down; the 3D head blends the nearest drawings ----
+// /*TURN*/ start: drawings for the turn angles (needs HAIR, LINE, SKIN, NECK, tendril, mirror from v9)
+const BROW="#2a1a18";
+const earring=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#d9b24a"/><path d="M ${x} ${y+4} C ${x-6} ${y+14} ${x-4} ${y+22} ${x} ${y+24} C ${x+4} ${y+22} ${x+6} ${y+14} ${x} ${y+4} Z" fill="#c9372f"/>`;
+const lipsTop=(d)=>`<path d="${d}" fill="#c41e2e"/>`;
+
+// half-open eye looking down: lid to the middle (liner on its edge), eyeball low, short lashes down
+// o: white path, x0/x1 corners, cy, ix iris x, r iris radius, sw liner width, fl flick "x y L x y", id
+function dEye(o){const ly=o.cy-5,w=o.x1-o.x0,a=o.x0+w*0.3,b=o.x1-w*0.3;
+  return `<clipPath id="${o.id}"><path d="${o.white}"/></clipPath><path d="${o.white}" fill="#fff"/>
+  <g clip-path="url(#${o.id})"><circle cx="${o.ix}" cy="${o.cy+4}" r="${o.r}" fill="#3b2418"/><circle cx="${o.ix}" cy="${o.cy+5}" r="${(o.r*0.46).toFixed(1)}" fill="#120a08"/><circle cx="${o.ix+3}" cy="${o.cy+1}" r="${(o.r*0.24).toFixed(1)}" fill="#fff"/>
+    <path d="M ${o.x0-12} ${o.cy-30} L ${o.x1+12} ${o.cy-30} L ${o.x1+12} ${ly} C ${b} ${ly+2} ${a} ${ly+3} ${o.x0-12} ${ly+1} Z" fill="${SKIN}"/></g>
+  <path d="M ${o.x0-1} ${ly+1} C ${a} ${ly+3.5} ${b} ${ly+2.5} ${o.x1+1} ${ly}" stroke="${LINE}" stroke-width="${o.sw}" fill="none" stroke-linecap="round"/>
+  <path d="M ${o.fl}" stroke="${LINE}" stroke-width="${o.sw-1}" stroke-linecap="round"/>
+  <path d="M ${(o.x0+w*0.3).toFixed(1)} ${ly+3} l -1 5 M ${(o.x0+w*0.5).toFixed(1)} ${ly+3.5} l 0 5.5 M ${(o.x0+w*0.7).toFixed(1)} ${ly+3} l 1 5" stroke="${LINE}" stroke-width="1.7"/>`;}
+const mirD=o=>Object.assign({},o,{white:mirror(o.white),x0:400-o.x1,x1:400-o.x0,ix:400-o.ix,fl:mirror(o.fl),id:o.id+'m'});
+const SKIN55='M 158 100 C 214 98 252 140 258 196 C 262 240 246 286 204 308 C 186 317 164 320 150 314 C 136 307 124 292 120 276 C 116 266 116 258 112 250 C 106 244 106 238 112 232 C 114 212 112 188 116 166 C 124 126 138 102 158 100 Z';
+// ---------- strong three-quarter, ~55 deg, head turned to her right (nose to our left) ----------
+// pin: her right nostril is on the far side here, only a hint shows at the nose tip
+function t55(expr,n,pin){
+  const nearEye = expr==='down' ? `<path d="M 160 199 C 170 178 204 178 214 199 C 202 191 172 191 160 199 Z" fill="#f2a3a0" opacity=".5"/>`+
+    dEye({white:'M 164 205 C 171 191 199 189 208 205 C 199 215 172 215 164 205 Z',x0:164,x1:208,cy:203,ix:178,r:11.5,sw:4.5,fl:'209 203 L 221 195',id:'tnd'+n}) : expr==='smile' ? `
+    <path d="M 160 199 C 170 181 204 181 214 199 C 202 194 172 194 160 199 Z" fill="#f2a3a0" opacity=".5"/>
+    <path d="M 164 209 C 173 195 199 195 208 209" stroke="${LINE}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M 207 207 L 219 199" stroke="${LINE}" stroke-width="3.5" stroke-linecap="round"/>` : `
+    <path d="M 160 199 C 170 178 204 178 214 199 C 202 191 172 191 160 199 Z" fill="#f2a3a0" opacity=".5"/>
+    <clipPath id="te${n}"><path d="M 164 205 C 171 191 199 189 208 205 C 199 215 172 215 164 205 Z"/></clipPath>
+    <path d="M 164 205 C 171 191 199 189 208 205 C 199 215 172 215 164 205 Z" fill="#fff"/>
+    <g clip-path="url(#te${n})"><circle cx="176" cy="203" r="11.5" fill="#3b2418"/><circle cx="175" cy="203" r="5.2" fill="#120a08"/><circle cx="179" cy="198" r="3" fill="#fff"/></g>
+    <path d="M 162 205 C 171 186 201 185 210 203" stroke="${LINE}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M 209 203 L 221 195" stroke="${LINE}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 186 189 L 187 182 M 196 190 L 199 183 M 204 194 L 209 188" stroke="${LINE}" stroke-width="2"/>`;
+  // far eye: just the outer lashes and liner peeking past the nose bridge
+  // far eye + brow = her approved front eye and brow (front left eye, centre x 163), narrowed for the turn and hidden past the cheek edge
+  const FE = expr==='down' ? `<path d="M 134 200 C 146 176 182 176 192 198 C 180 190 148 190 134 200 Z" fill="#f2a3a0" opacity=".55"/>`
+    : expr==='smile' ? `<path d="M 134 200 C 146 182 182 182 192 198 C 180 194 148 194 134 200 Z" fill="#f2a3a0" opacity=".55"/>
+      <path d="M 138 209 C 148 195 178 195 188 209" stroke="${LINE}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M 139 207 L 127 199" stroke="${LINE}" stroke-width="3.5" stroke-linecap="round"/>`
+    : `<path d="M 134 200 C 146 176 182 176 192 198 C 180 190 148 190 134 200 Z" fill="#f2a3a0" opacity=".55"/>
+      <clipPath id="tf${n}"><path d="M 138 205 C 146 190 178 188 188 204 C 178 214 148 216 138 205 Z"/></clipPath><path d="M 138 205 C 146 190 178 188 188 204 C 178 214 148 216 138 205 Z" fill="#fff"/>
+      <path d="M 136 205 C 146 186 180 185 190 203" stroke="${LINE}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M 138 204 L 125 195" stroke="${LINE}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M 146 194 L 142 188 M 156 190 L 154 183 M 168 189 L 168 182" stroke="${LINE}" stroke-width="2"/>`;
+  const FB='<path d="M 190 164 C 176 155 154 151 136 155 C 128 157 121 162 116 170 C 126 165 135 163 144 163 C 160 162 176 166 190 173 Z" fill="'+BROW+'"/>';
+  const nar=d=>d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>(133+0.78*(+x-163)).toFixed(1)+' '+(+y-2));
+  const WH='M 138 205 C 146 190 178 188 188 204 C 178 214 148 216 138 205 Z';
+  const IR = expr==='down' ? dEye({white:nar(WH),x0:110,x1:152,cy:201,ix:126,r:11.5,sw:4,fl:'110 201 L 100 194',id:'tfd'+n}) : expr==='normal' ? `<clipPath id="tr${n}"><path d="${nar(WH)}"/></clipPath><g clip-path="url(#tr${n})"><circle cx="125" cy="204" r="11.5" fill="#3b2418"/><circle cx="124" cy="204" r="5.3" fill="#120a08"/><circle cx="128" cy="199" r="3" fill="#fff"/></g>` : '';
+  const farEye = `<clipPath id="tsk${n}"><path d="${SKIN55}"/></clipPath><g clip-path="url(#tsk${n})"><g transform="translate(133,-2) scale(0.78,1) translate(-163,0)">${FE}${FB}</g>${IR}<g transform="translate(133,-2) scale(0.78,1) translate(-163,0)">${expr==='normal'?'<path d="M 136 205 C 146 186 180 185 190 203" stroke="'+LINE+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>':''}</g></g>`;
+  const mouth = expr==='smile'
+    ? `<path d="M 128 270 C 132 289 160 291 168 270 C 155 274 141 274 128 270 Z" fill="#8a1424"/><path d="M 137 283 C 142 288 153 288 159 283 C 153 280 142 280 137 283 Z" fill="#e2677a"/>`
+    : `${lipsTop('M 130 274 C 135 267 140 269 144 272 C 148 269 157 267 166 274 C 155 278 140 278 130 274 Z')}<path d="M 130 274 C 136 286 157 287 166 274 C 155 278 140 278 130 274 Z" fill="#d63345"/><path d="M 166 274 L 170 271 M 130 274 L 127 271" stroke="#b04a50" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="60 30 280 320">
+  <ellipse cx="236" cy="290" rx="86" ry="46" fill="${HAIR}"/>
+  <path d="M 172 288 L 226 288 L 232 352 L 176 352 Z" fill="${NECK}"/>
+  <path d="M 176 50 C 112 52 90 112 94 190 C 96 232 110 262 128 276 L 300 280 C 322 256 334 218 332 180 C 330 100 268 48 176 50 Z" fill="${HAIR}"/>
+  <path d="${SKIN55}" fill="${SKIN}"/>
+  <path d="M 146 62 C 112 66 96 116 100 196 C 102 214 104 226 106 234 C 106 206 108 186 112 168 C 120 134 134 108 146 86 Z" fill="${HAIR}"/>
+  <path d="M 146 62 C 228 56 298 106 306 184 C 308 204 304 218 298 228 C 278 208 254 186 240 160 C 222 122 186 98 146 86 Z" fill="${HAIR}"/>
+  <path d="M 146 62 L 146 86" stroke="#e8c0a8" stroke-width="2"/>
+  <ellipse cx="262" cy="222" rx="13" ry="21" fill="${SKIN}"/><path d="M 264 208 C 256 214 256 230 264 236" stroke="#d9a58c" stroke-width="2" fill="none"/>
+  ${strandC(234,130,0.92,-1,'C 246 232 240 246 248 252 C 256 258 266 252 266 242 C 266 236 268 230 270 224')}${EAR(262,13,21,'M 264 208 C 256 214 256 230 264 236')}
+  
+  ${earring(263,248)}
+  <g transform="translate(6,0)"><path d="M 158 164 C 172 155 192 151 210 155 C 217 157 223 162 227 169 C 218 165 209 163 201 163 C 186 162 171 166 158 173 Z" fill="${BROW}"/></g>
+  <ellipse cx="160" cy="153" rx="3.9" ry="4.7" fill="#d01c2a"/>
+  ${farEye}<g transform="translate(6,0)">${nearEye}</g>
+  <ellipse cx="200" cy="246" rx="22" ry="12" fill="#f39a9a" opacity=".45"/>
+  <path d="M 156 215 C 153 228 143 238 138 244 C 137 250 145 253 152 249" stroke="#d29a84" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  ${pin?`<circle cx="${pin[0]}" cy="${pin[1]}" r="2.8" fill="#e8c35a"/>`:''}
+  ${mouth}
+</svg>`;}
+
+// flip the whole picture (keeps transforms inside right)
+const flipSvg=t=>t.replace(/(<svg[^>]*>)/,'$1<g transform="matrix(-1 0 0 1 400 0)">').replace('</svg>','</g></svg>');
+// other side = mirror, with the nose pin now on the near nostril (her right side faces us)
+const L55=(e,n)=>t55(e,n,[141,249]), R55=(e,n)=>flipSvg(t55(e,'m'+n,null)).replace('</svg>',`<circle cx="252" cy="250" r="2.8" fill="#e8c35a"/></svg>`);
+// looking down ~30 deg: face layers (from the skin path on) slide down and shorten; hair mass and bun stay
+// bow: the face from the first ear / earring / face-skin piece on moves (hair mass and bun stay)
+function bow(svg){const j=svg.search(new RegExp('<(path|ellipse|circle) [^>]*fill="('+SKIN+'|#d9b24a)"'));const k=svg.lastIndexOf('</svg>');
+  return svg.slice(0,j)+'<g transform="matrix(1 0 0 0.88 0 46)">'+svg.slice(j,k)+'</g></svg>';}
+const FRONT_DOWN_EYES=n=>{const L={white:'M 138 205 C 146 190 178 188 188 204 C 178 214 148 216 138 205 Z',x0:138,x1:188,cy:204,ix:163,r:12,sw:4.5,fl:'138 204 L 125 196',id:'fd'+n},
+  sh='M 134 200 C 146 176 182 176 192 198 C 180 190 148 190 134 200 Z';
+  return `<path d="${sh}" fill="#f2a3a0" opacity=".55"/><path d="${mirror(sh)}" fill="#f2a3a0" opacity=".55"/>`+dEye(L)+dEye(mirD(L));};
+const TQ_DOWN_EYES=n=>`<path d="M 119 201 C 129 179 163 179 173 199 C 161 192 131 192 119 201 Z" fill="#f2a3a0" opacity=".5"/><path d="M 194 199 C 204 177 242 177 252 200 C 240 191 206 191 194 199 Z" fill="#f2a3a0" opacity=".5"/>`+
+  dEye({white:'M 123 206 C 130 191 159 189 169 204 C 159 215 133 216 123 206 Z',x0:123,x1:169,cy:203,ix:140,r:11.5,sw:4,fl:'123 205 L 112 197',id:'qa'+n})+
+  dEye({white:'M 197 204 C 207 190 239 188 248 205 C 237 215 207 215 197 204 Z',x0:197,x1:248,cy:203,ix:213,r:12.5,sw:4.5,fl:'249 203 L 262 194',id:'qb'+n});
+const TQ_HAIR=[['M 176 62 C 250 58 300 104 304 180 C 305 196 302 206 298 214 C 294 196 288 180 280 164 C 264 126 220 98 176 86 Z','M 168 62 C 244 56 300 104 304 180 C 305 196 302 206 298 214 C 284 202 268 184 258 162 C 242 124 208 98 168 86 Z'],
+  ['M 176 62 C 120 60 92 118 92 200 C 92 222 96 238 102 250 C 106 222 108 196 114 176 C 122 140 150 108 176 86 Z','M 168 62 C 118 62 92 118 92 200 C 92 222 96 238 102 250 C 106 222 108 196 114 176 C 120 138 146 106 168 86 Z'],
+  ['M 176 62 L 176 86','M 168 62 L 168 86']];
+const tq30=(e,n)=>TQ_HAIR.reduce((t,[a,b])=>t.replace(a,b),tq(e,n)).replace(/<path d="[^"]*" stroke="#1a1214" stroke-width="(3\.4|1\.8)"[^>]*\/>/g,'').replace('<path d="M 168 165',TQ_STRANDS()+'<path d="M 168 165');
+// thin curly strands: her front strand shape (left one), hung from a temple point (x0,y0) down to about y1;
+// side -1 = mirrored (curl end turns the other way); 0.8 = a little less swing so it clears eyes and ears
+const STM='M 123 132 C 117 146 113 156 117 166 C 105 188 121 204 111 224 C 104 238 116 248 114 256 C 113 263 119 266 124 261',
+      STT='M 130 136 C 126 150 122 160 124 170 C 116 190 128 204 121 222 C 115 236 124 244 120 254';
+function strand(x0,y0,y1,side){const k=(y1-y0)/129;
+  // each strand keeps its own place (thin one 7 to the side, as in the front); only the curl swing is 0.8
+  const f=(d,ref,off)=>d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>(x0+side*(off+0.8*(+x-ref))).toFixed(1)+' '+(y0+(+y-132)*k).toFixed(1));
+  return tendril(f(STM,123,0),f(STT,130,7));}
+// turned views: the thick strand waves down, then curls back and tucks into the hair behind the ear (curl = its end, absolute);
+// the thin one stops at the cheek. The ear is drawn again after it, so the end goes behind the ear.
+function strandC(x0,y0,k,side,curl){
+  const f=(d,ref,off)=>d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>(x0+side*(off+0.8*(+x-ref))).toFixed(1)+' '+(y0+(+y-132)*k).toFixed(1));
+  return tendril(f('M 123 132 C 117 146 113 156 117 166 C 105 188 121 204 111 224',123,0)+' '+curl,f('M 130 136 C 126 150 122 160 124 170 C 116 190 128 204 121 222',130,7));}
+const EAR=(cx,rx,ry,line)=>`<ellipse cx="${cx}" cy="222" rx="${rx}" ry="${ry}" fill="${SKIN}"/><path d="${line}" stroke="#d9a58c" stroke-width="2" fill="none"/>`;
+// 30 deg: the approved drawing's strands are replaced by strands placed for this angle
+const TQ_STRANDS=()=>strandC(126,128,0.92,1,'C 112 230 118 244 112 250 C 106 256 98 250 100 240')+strandC(256,128,0.92,-1,'C 268 232 262 246 270 252 C 278 258 288 252 288 242 C 288 236 289 230 290 224')+
+  EAR(283,10,19,'M 285 210 C 279 216 279 228 285 234')+earring(285,246);
+
+const R30=(e,n)=>flipSvg(tq30(e,'r'+n));
+const tqDown=(n,flip)=>{const t=tq30('normal',n).replace(/(<circle cx="178" cy="157" r="5" fill="#d01c2a"\/>)[\s\S]*?(?=<ellipse cx="134" cy="247")/,'$1'+TQ_DOWN_EYES(n));return flip?flipSvg(t):t;};
+const frontDown=n=>frontG(n).replace(/<path d="M 134 200[\s\S]*?(?=<ellipse cx="138" cy="249")/,FRONT_DOWN_EYES(n));
+// view 0 = 55 deg to our left, 1 = 30 left, 2 = front, 3 = 30 right, 4 = 55 right; kinds: normal, smile, down
+const TVSVG=[
+  {normal:L55('normal','v0'),smile:L55('smile','v1'),down:bow(L55('down','v2'))},
+  {normal:tq30('normal','v3'),smile:tq30('smile','v4'),down:bow(tqDown('v5'))},
+  {down:clipFront(bow(frontDown('v6')),'hod',true)},
+  {normal:R30('normal','v7'),smile:R30('smile','v8'),down:bow(tqDown('v9',true))},
+  {normal:R55('normal','va'),smile:R55('smile','vb'),down:bow(R55('down','vc'))}];
+// overlay drawings: no throat (the 3D body neck shows)
+const NO_NECK=t=>t.replace(/<path d="M \d+ 2[89]\d L [^"]*" fill="#eebfa6"\/>/g,'');
+const TV=TVSVG.map(o=>{const r={};for(const k in o)r[k]=svgTex(NO_NECK(o[k]));return r;});
+// ---- REAL 3D head (2026-12-11): egg-shaped head painted from the front drawings; at a drawing angle the drawing blends in ----
+// ---------------- Pushpita REAL 3D head (2026-12-11, first version) ----------------
+// One rigid egg-shaped head. The face is painted once, from the front drawing (projected straight on).
+// 3D shape: nose, soft eye areas, cheeks, lips, chin. Ears + earrings, back hair, bun and neck are 3D parts.
+// The head never bends: turning is a real rotation. Units = drawing units (front drawing: X 60..340, Y 30..350).
+const HR={SKIN:'#f6d2bd',HAIR:'#1a1214',EAR:'#f1c6ae'};
+// front drawing without back hair, bun, neck and earrings (earrings hang from the 3D ears)
+HR.strip=s=>s.replace(/<ellipse cx="\d+" cy="29\d" rx="8\d" ry="4\d" fill="#1a1214"\/>/g,'')
+  .replace(/<path d="M \d+ 2[89]\d L [^"]*" fill="#eebfa6"\/>/g,'')
+  .replace(/<path d="M 200 48 C[^"]*" fill="#1a1214"\/>/g,'')
+  .replace(/<circle cx="(110|290)" cy="262" r="4" fill="#d9b24a"\/>/g,'')
+  .replace(/<path d="M (110|290) 266 C[^"]*" fill="#c9372f"\/>/g,'')
+  // irises are drawn live by the shader (they look toward where she turns)
+  .replace(/<circle cx="(163|237)" cy="206" r="(12|5\.5)" fill="#(3b2418|120a08)"\/>/g,'')
+  .replace(/<circle cx="(167|233)" cy="201" r="3\.2" fill="#fff"\/>/g,'')
+  // curly strands are real 3D strands now (opt.strands)
+  .replace(/<path d="[^"]*" stroke="#1a1214" stroke-width="(3\.4|1\.8)"[^>]*\/>/g,'')
+  // side fringe ends at the ear top (it lay over the cheek when she turned)
+  .replace('M 200 60 C 128 58 90 118 92 200 C 92 222 96 238 102 250 C 106 224 110 200 118 178 C 130 140 162 108 200 86 Z','M 200 60 C 128 58 90 118 92 188 C 93 196 96 202 101 207 C 104 194 109 184 118 172 C 130 140 162 108 200 86 Z')
+  .replace('M 200 60 C 272 58 310 118 308 200 C 308 222 304 238 298 250 C 294 224 290 200 282 178 C 270 140 238 108 200 86 Z','M 200 60 C 272 58 310 118 308 188 C 307 196 304 202 299 207 C 296 194 291 184 282 172 C 270 140 238 108 200 86 Z');
+// radial outline (from centre cx,cy) of a drawing path, in drawing units
+HR.radial=(paths,cx,cy)=>{const c=document.createElement('canvas').getContext('2d'),P=paths.map(d=>new Path2D(d)),R=new Float32Array(720);
+  for(let i=0;i<720;i++){const a=i/720*Math.PI*2;let r=0;for(let s=0;s<230;s+=0.5)if(P.some(p=>c.isPointInPath(p,cx+Math.cos(a)*s,cy-Math.sin(a)*s)))r=s;R[i]=r;}
+  return a=>{let f=((a/(Math.PI*2))%1+1)%1*720;const i=Math.floor(f)%720,j=(i+1)%720;f-=Math.floor(f);return R[i]*(1-f)+R[j]*f;};};
+HR.SKINP='M 200 100 C 266 100 296 151 295 210 C 294 262 259 308 200 319 C 141 308 106 262 105 210 C 104 151 134 100 200 100 Z';
+// skull top above the hairline (hidden by hair, keeps the head round)
+HR.SKULL='M 200 52 C 262 52 298 100 298 180 L 102 180 C 102 100 138 52 200 52 Z';
+HR.HAIRP='M 200 48 C 116 48 82 118 86 200 C 88 240 100 262 112 272 L 288 272 C 300 262 312 240 314 200 C 318 118 284 48 200 48 Z';
+const g2=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)*(x-cx))/(sx*sx)-((y-cy)*(y-cy))/(sy*sy));
+// head shape: front depth (cartoon face is fairly flat), round back; small sculpt for nose, eyes, cheeks, lips, chin
+HR.DF=50;HR.DB=118;
+// face depth measured from the approved 30 and 55 deg drawings (front X, Y, depth in front of the turn axis)
+HR.DEPTH=[[138,205,40],[163,205,42],[188,204,44],[212,204,44],[237,205,42],[262,205,40],[116,170,20],[190,168,48],[210,168,48],[284,170,20],
+  [200,158,47],[179,274,55],[200,276,55],[221,274,55],[200,319,44],[105,232,18],[295,232,18],[134,118,33],[266,118,33],[200,110,45],
+  [150,260,44],[250,260,44],[130,295,32],[270,295,32]];
+HR.sculpt=(x,y)=>10*g2(x,y,0,-40,32,30)+4*g2(x,y,0,-55,22,9)      // middle of the face comes forward (nose + upper lip area)
+  +13*g2(x,y,3,-20,5,14)+14*g2(x,y,3,-35,8,6)                       // nose ridge + tip
+  +4*g2(x,y,-6,-39,5,4)+4*g2(x,y,12,-39,5,4)                        // nose wings
+  +3.5*g2(x,y,-37,5,15,8)+3.5*g2(x,y,37,5,15,8)                     // eyeballs: a small bump
+  +13*g2(x,y,-70,-55,24,32)+13*g2(x,y,70,-55,24,32)                 // full round cheeks (far cheek shows past the lips at 55 deg)
+  +3*g2(x,y,0,-63,21,4)+3.5*g2(x,y,0,-71,17,5);                     // upper + lower lip
+// plain colour with the same soft light as the face
+HR.shadeMat=(THREE,col)=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(col)}},
+  vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 c;varying vec3 vN;void main(){gl_FragColor=vec4(c*(0.86+0.2*max(dot(normalize(vN),normalize(vec3(-0.35,0.45,0.82))),0.)),1.);
+    #include <colorspace_fragment>
+  }`});
+HR.build=(THREE,tex,opt={})=>{
+  const RS=HR.radial([HR.SKINP,HR.SKULL],200,205), CY=5;
+  const wOf=(x,y)=>{const r=RS(Math.atan2(y-CY,x)),q=Math.hypot(x,y-CY)/r;return Math.sqrt(Math.max(0,1-q*q));};
+  const DP=HR.DEPTH.map(([X,Y,z])=>{const x=X-200,y=210-Y;return [x,y,z-HR.DF*wOf(x,y)];}),SG=40,nD=DP.length;
+  const K=DP.map(a=>DP.map(b=>Math.exp(-((a[0]-b[0])**2+(a[1]-b[1])**2)/(SG*SG)))),cw=DP.map(a=>a[2]);
+  for(let i=0;i<nD;i++)K[i][i]+=0.02;
+  for(let i=0;i<nD;i++){for(let r=0;r<nD;r++){if(r===i)continue;const f=K[r][i]/K[i][i];for(let k=i;k<nD;k++)K[r][k]-=f*K[i][k];cw[r]-=f*cw[i];}}
+  for(let i=0;i<nD;i++)cw[i]/=K[i][i];
+  const corr=(x,y)=>{let s=0;for(let i=0;i<nD;i++)s+=cw[i]*Math.exp(-((x-DP[i][0])**2+(y-DP[i][1])**2)/(SG*SG));return s;};
+  const g=new THREE.SphereGeometry(1,160,120),p=g.attributes.position,n=p.count,uv=new Float32Array(n*2),reg=new Float32Array(n),side=new Float32Array(n);
+  const ctx=document.createElement('canvas').getContext('2d'),skinP=new Path2D(HR.SKINP);
+  for(let i=0;i<n;i++){const u=p.getX(i),v=p.getY(i),w=p.getZ(i),a=Math.atan2(v,u),r=RS(a);
+    const x=u*r;let y=CY+v*r;
+    const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
+    let z=w*(HR.DB+(HR.DF-HR.DB)*sm((w+0.35)/0.7))+(w>0?corr(x,y)*Math.min(1,w*2.5):0);   // smooth front-to-back curve (no bend at the sides)
+    if(w>0)z+=HR.sculpt(x,y)*Math.min(1,w*3);
+    // jaw underside: from the chin it rises back to the neck, so the chin hangs below where the neck meets the head
+    // lower face (jaw + chin) sits forward like a real jaw; behind it the underside rises, so nothing behind is lower than the chin
+    if(y<-50)z+=26*sm((-50-y)/50)*sm((w+0.3)/0.4)*(1-sm(w/0.7));   // only the jaw edge moves forward, the chin front stays
+    if(y<-40){const J=-109+62*sm((40-z)/55);if(y<J)y=J;}
+    p.setXYZ(i,x,y,z);
+    uv[i*2]=(x+140)/280;uv[i*2+1]=1-(180-y)/320;
+    const X=200+x,Y=210-y;
+    // reg = front (1: painted from the front drawing, its outline decides; outside it = hair) + side (2: plain skin in front of the ears); 0 = under the hair
+    const yh=38-30*Math.min(1,Math.max(0,(30-z)/40));             // side hairline: y 38 at the face, down to the ear top (y 8) near the ear
+    reg[i]=(w>0.12?1:0);side[i]=Math.min(1,Math.max(0,(yh-y)/5))*Math.min(1,Math.max(0,(z+24)/6))*(y>-120?1:0);}
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('reg',new THREE.BufferAttribute(reg,1));g.setAttribute('side',new THREE.BufferAttribute(side,1));g.computeVertexNormals();
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:tex},skin:{value:new THREE.Color(HR.SKIN)},gaze:{value:new THREE.Vector2(0,0)},irisOn:{value:1},iris:{value:new THREE.Color('#3b2418')},pupil:{value:new THREE.Color('#120a08')}},
+    vertexShader:`attribute float reg,side;varying vec2 vUv;varying float vR,vS;varying vec3 vN;void main(){vUv=uv;vR=reg;vS=side;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform sampler2D map;uniform vec3 skin;uniform vec2 gaze;uniform float irisOn;uniform vec3 iris,pupil;varying vec2 vUv;varying float vR,vS;varying vec3 vN;
+      // iris + pupil + shine, only on the eye white; gaze moves them (drawing units)
+      vec3 eye(vec3 c,vec2 P,vec2 C){vec2 d=P-(C+gaze);float r=length(d);
+        if(length(d-vec2(C.x<200.?4.5:-4.5,-5.5))<3.9)return vec3(1.);if(r<6.6)return pupil;if(r<14.5)return iris;return c;}
+      void main(){vec4 c=texture2D(map,vUv);
+        vec2 P=vec2(60.+vUv.x*280.,30.+(1.-vUv.y)*320.);
+        if(irisOn>0.5&&vR>0.5&&c.a>0.5&&min(c.r,min(c.g,c.b))>0.8&&P.y>185.&&P.y<225.){c.rgb=P.x<200.?eye(c.rgb,P,vec2(163.,203.5)):eye(c.rgb,P,vec2(237.,203.5));}vec3 col;if(vR>0.5){if(c.a<0.5){if(vS<0.5)discard;col=skin;}else col=c.rgb;}else if(vS>0.5)col=skin;else discard;col*=(0.86+0.2*max(dot(normalize(vN),normalize(vec3(-0.35,0.45,0.82))),0.));gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+      }`});
+  const face=new THREE.Mesh(g,mat);face.renderOrder=2;
+  // back hair: front hair outline, deep round back; lower part moves back so it falls behind the ears
+  const RH=HR.radial([HR.HAIRP],200,165);
+  const sg=new THREE.SphereGeometry(1,96,72),sp=sg.attributes.position;
+  for(let i=0;i<sp.count;i++){const u=sp.getX(i),v=sp.getY(i),w=sp.getZ(i),r=RH(Math.atan2(v,u)),x=u*r,y=45+v*r;
+    // hair pulled back flat over the head into the bun: it hugs the skull at the back (no lump above the bun)
+    const v2=Math.max(-1,Math.min(1,(y-CY)/150)),sk=Math.sqrt(Math.max(0,1-v2*v2));
+    const sb=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};sp.setXYZ(i,x,y,w*((HR.DB*sk+22)+(40-(HR.DB*sk+22))*sb((w+0.35)/0.7))-7);}
+  sg.computeVertexNormals();
+  const hairM=new THREE.MeshBasicMaterial({color:HR.HAIR,depthWrite:false});
+  const shell=new THREE.Mesh(sg,hairM);shell.renderOrder=1;
+  const bun=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({color:HR.HAIR}));bun.scale.set(80,44,40);bun.position.set(0,-80,-92);
+  // ears with earrings
+  const ears=new THREE.Group();const earM=HR.shadeMat(THREE,HR.EAR),earIn=HR.shadeMat(THREE,'#dfa48e'),goldM=new THREE.MeshBasicMaterial({color:'#d9b24a'}),redM=new THREE.MeshBasicMaterial({color:'#c9372f'});
+  for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*92,-14,-12);
+    const outer=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),earM);outer.scale.set(5,22,13);outer.position.x=s*4;outer.rotation.y=s*0.35;e.add(outer);
+    const inner=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),earIn);inner.scale.set(3,14,8);inner.position.set(s*7.5,-1,1);inner.rotation.y=s*0.35;e.add(inner);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(4,12,8),goldM);ball.position.set(s*2,-22,0);e.add(ball);
+    const drop=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),redM);drop.scale.set(4.5,9,4.5);drop.position.set(s*2,-34,0);e.add(drop);
+    ears.add(e);}
+  ears.traverse(m=>{if(m.isMesh)m.renderOrder=2;}); // drawn after the back hair (the hair falls behind the ears)
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(24,26,150,28),HR.shadeMat(THREE,opt.neck||'#eebfa6'));neck.position.set(0,-112,-34); // throat sits behind the chin and goes up into the head
+  // real curly strands: the drawing's strand paths, laid just off the face and hanging a little free at the ends
+  const strands=new THREE.Group();
+  // face surface depth at (x,y): ray straight in from the front
+  face.updateMatrixWorld(true);const rc=new THREE.Raycaster(),o3=new THREE.Vector3(),dz=new THREE.Vector3(0,0,-1);
+  const zAt=(x,y)=>{rc.set(o3.set(x,y,500),dz);const h=rc.intersectObject(face,false);return h.length?h[0].point.z:0;};
+  if(opt.strands){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.style.cssText='position:absolute;width:0;height:0';document.body.appendChild(svg);
+    const hm=HR.shadeMat(THREE,HR.HAIR);
+    for(const [d,wd] of opt.strands){const pe=document.createElementNS(NS,'path');pe.setAttribute('d',d);svg.appendChild(pe);const L=pe.getTotalLength(),pts=[];
+      let zp=null;for(let k=0;k<=40;k++){const q=pe.getPointAtLength(L*k/40),x=q.x-200,y=210-q.y;let z=zAt(x,y)+1.5+wd*0.4;if(zp!==null)z=Math.min(zp+2.5,Math.max(z,zp-2.5));zp=z;pts.push(new THREE.Vector3(x,y,z));}   /* no sudden dips at the face edge */
+      const tu=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,wd/2,8,false),hm);tu.renderOrder=2;strands.add(tu);}
+    svg.remove();}
+  const head=new THREE.Group();head.add(face,shell,bun,ears,strands);head.rotation.order='YXZ';
+  const root=new THREE.Group();root.add(head,neck);
+  // eyes lead the turn: irises slide from the middle (front) to the eye corner on the turn side (55 deg); down = look down a little
+  function set(yaw,down){head.rotation.set((down||0)*25*Math.PI/180,yaw*Math.PI/180,0);
+    const k=Math.max(-1,Math.min(1,yaw/55));mat.uniforms.gaze.value.set(11*Math.sign(k)*Math.pow(Math.abs(k),0.8),3.5*(down||0));}
+  return {root,head,face,shell,bun,ears,neck,set};};
+
+const FACES3={};for(const k in FACESVG)FACES3[k]=svgTex(HR.strip(FACESVG[k]));
+const IRIS_ON=Object.fromEntries(Object.keys(FACEDEF).map(k=>[k,FACEDEF[k][0]==='normal'&&!FACEDEF[k][1].eyes]));
 if(location.hash==='#faces'){const d=document.createElement('div');d.id='faces';
-  d.innerHTML=Object.keys(FACESVG).map(k=>`<figure>${FACESVG[k]}<figcaption>${k}</figcaption></figure>`).join('');document.body.appendChild(d);}
+  d.innerHTML=Object.keys(FACESVG).map(k=>`<figure>${FACESVG[k]}<figcaption>${k}</figcaption></figure>`).join('')+
+    TVSVG.map((o,i)=>Object.keys(o).map(k=>`<figure>${o[k]}<figcaption>view${i} ${k}</figcaption></figure>`).join('')).join('');document.body.appendChild(d);}
 
 const gradSkin=new THREE.DataTexture(new Uint8Array([170,200,225,244,255]),5,1,THREE.RedFormat);
 gradSkin.minFilter=gradSkin.magFilter=THREE.NearestFilter;gradSkin.needsUpdate=true;
@@ -416,21 +685,42 @@ const PXK=1.74/190, AX=200, AY=210;
 const HEAD_OUT=(()=>{const c=document.createElement('canvas').getContext('2d');
   const hairP=new Path2D('M 200 48 C 116 48 82 118 86 200 C 88 240 100 262 112 272 L 288 272 C 300 262 312 240 314 200 C 318 118 284 48 200 48 Z');
   const skinP=new Path2D('M 200 100 C 266 100 296 151 295 210 C 294 262 259 308 200 319 C 141 308 106 262 105 210 C 104 151 134 100 200 100 Z');
+  const H55='M 176 50 C 112 52 90 112 94 190 C 96 232 110 262 128 276 L 300 280 C 322 256 334 218 332 180 C 330 100 268 48 176 50 Z';
+  const extra=[new Path2D(H55),new Path2D(mirror(H55))];for(const x of[236,164]){const e=new Path2D();e.ellipse(x,290,86,46,0,0,7);extra.push(e);}
   const N=360,R=new Float32Array(N);
   for(let i=0;i<N;i++){const a=i/N*Math.PI*2,cx=Math.cos(a),cy=-Math.sin(a);let r=0;
-    for(let s=0;s<260;s+=0.5){const x=AX+cx*s,y=AY+cy*s;if(c.isPointInPath(hairP,x,y)||c.isPointInPath(skinP,x,y))r=s;}
+    for(let s=0;s<260;s+=0.5){const x=AX+cx*s,y=AY+cy*s;if(c.isPointInPath(hairP,x,y)||c.isPointInPath(skinP,x,y)||extra.some(e=>c.isPointInPath(e,x,y)))r=s;}
     R[i]=r*PXK;}
   return a=>{let f=((a/(Math.PI*2))%1+1)%1*N;const i=Math.floor(f)%N,j=(i+1)%N;f-=Math.floor(f);return R[i]*(1-f)+R[j]*f;};})();
 function makeHeadGeo(dir,depth){
   const d=dir.clone().normalize(), u=new THREE.Vector3(0,1,0).addScaledVector(d,-d.y).normalize(), r=new THREE.Vector3().crossVectors(u,d);
-  const g=new THREE.SphereGeometry(1,72,54), p=g.attributes.position, uv=g.attributes.uv, v=new THREE.Vector3();
+  const g=new THREE.SphereGeometry(1,72,54), p=g.attributes.position, uv=g.attributes.uv, v=new THREE.Vector3(), fr=new Float32Array(p.count);
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);
     const a1=v.dot(r),a2=v.dot(u),a3=v.dot(d), R=HEAD_OUT(Math.atan2(a2,a1));
     const s=a1*R,t=a2*R, dz=a3*depth*(a3>0?1:1.08);
     p.setXYZ(i,r.x*s+u.x*t+d.x*dz, r.y*s+u.y*t+d.y*dz, r.z*s+u.z*t+d.z*dz);
     let us=s,ut=t;if(a3<0){const q=Math.hypot(a1,a2)||1;us=a1/q*R*0.96;ut=a2/q*R*0.96;}
-    const X=AX+us/PXK, Y=AY-ut/PXK; uv.setXY(i,(X-60)/280,1-(Y-30)/320);}
-  g.computeVertexNormals();return g;}
+    const X=AX+us/PXK, Y=AY-ut/PXK; uv.setXY(i,(X-60)/280,1-(Y-30)/320);fr[i]=a3>-0.3?1:0;}
+  g.setAttribute('fr',new THREE.BufferAttribute(fr,1));g.computeVertexNormals();return g;}
+// face material: mixes up to 4 drawings (two nearest turn views x straight / looking down).
+// Front half: outside the drawing is cut away; back half: hair colour.
+function makeFaceMat(){const m=new THREE.MeshBasicMaterial({map:FACES.normal});
+  const u={map1:{value:FACES.normal},map2:{value:FACES.normal},map3:{value:FACES.normal},uW:{value:new THREE.Vector4(1,0,0,0)},uP:{value:new THREE.Vector4(0,0,0,0)},uV:{value:new THREE.Vector2(0,0)},uHair:{value:new THREE.Color('#1a1214')}};
+  m.userData.u=u;m.customProgramCacheKey=()=>'face4';
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+    sh.vertexShader='attribute float fr;\nvarying float vFr;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvFr=fr;');
+    sh.fragmentShader='uniform sampler2D map1;uniform sampler2D map2;uniform sampler2D map3;uniform vec4 uW;uniform vec4 uP;uniform vec2 uV;uniform vec3 uHair;varying float vFr;\n'+
+      // turn a drawing on a cylinder round the head centre (u 0.5, half width 0.5): features slide, the outline stays
+      // and bow it part way: the face slides down like the "down" drawings (bow: y*0.88+46), the hair top stays
+      'vec2 tw(vec2 q,float ph,float pv){float x=clamp((q.x-0.5)/0.5,-1.,1.);float Y=30.+(1.-q.y)*320.;Y-=pv*smoothstep(48.,112.,Y)*(46.-0.12*Y);'+
+      'return vec2(0.5+0.5*sin(clamp(asin(x)-ph,-1.5707,1.5707)),1.-(Y-30.)/320.);}\n'+
+      sh.fragmentShader.replace('#include <map_fragment>',`
+      vec4 c0=texture2D(map,tw(vMapUv,uP.x,uV.x)),c1=texture2D(map1,tw(vMapUv,uP.y,uV.x)),c2=texture2D(map2,tw(vMapUv,uP.z,uV.y)),c3=texture2D(map3,tw(vMapUv,uP.w,uV.y));
+      vec4 wa=uW*vec4(c0.a,c1.a,c2.a,c3.a);float aa=wa.x+wa.y+wa.z+wa.w;
+      vec4 sdc=vec4((c0.rgb*wa.x+c1.rgb*wa.y+c2.rgb*wa.z+c3.rgb*wa.w)/max(aa,1e-4),aa);
+      if(sdc.a<0.5){if(vFr>0.5)discard;sdc=vec4(uHair,1.);}
+      diffuseColor*=sdc;`);};
+  return m;}
 const SKINC='#f6d2bd', NECKC='#eebfa6', ARM1=0.42, ARM2=0.44;
 function makePushpita(){
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
@@ -473,16 +763,20 @@ function makePushpita(){
     body.add(sh);arms.push({sh,el,hand,sd,T:new THREE.Vector3(sd*0.86,1.1,0.1),Pl:new THREE.Vector3(sd*0.3,0,-1)});}
   const head=new THREE.Group();head.position.y=HEADY;body.add(head);
   const dW=new THREE.Vector3(0,7-HEADY,Math.hypot(3.0,16.5));
-  const faceMat=new THREE.MeshBasicMaterial({map:FACES.normal});
-  head.add(new THREE.Mesh(makeHeadGeo(dW,0.82),faceMat));
-  const bun=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),M(HAIR));bun.scale.set(0.95,0.44,0.44);bun.position.set(0,-1.0,-0.4);head.add(bun);
-  const twist=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,8,32),M('#2a1d20'));twist.scale.set(1.55,0.62,1);twist.position.set(0,-1.0,-0.45);twist.rotation.x=-0.25;head.add(twist);
+  // real 3D head in drawing units, facing along dW (the head group keeps dW toward the camera; the head turns inside)
+  const hd=HR.build(THREE,FACES3.normal,{strands:[[TND_M2,3.4],[TND_T2,1.8],[mirror(TND_M2),3.4],[mirror(TND_T2),1.8]]});hd.neck.visible=false;
+  const hb=new THREE.Group(),dN=dW.clone().normalize(),uN=new THREE.Vector3(0,1,0).addScaledVector(dN,-dN.y).normalize(),rN=new THREE.Vector3().crossVectors(uN,dN);
+  hb.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rN,uN,dN));hb.scale.setScalar(PXK);hb.add(hd.root);head.add(hb);
+  // the approved drawing, blended over the 3D head near a drawing angle
+  const ovM=new THREE.MeshBasicMaterial({map:FACES.normal,transparent:true,opacity:0,visible:false,depthTest:false,depthWrite:false});
+  const ov=new THREE.Mesh(new THREE.PlaneGeometry(280,320),ovM);ov.position.set(0,20,0);ov.renderOrder=20;hb.add(ov);
+  const faceMat=hd.face.material;
   // where Chini sits: in her arms, or on her right shoulder (the side nearer the camera)
   const aHands=new THREE.Object3D();aHands.position.set(0.02,1.2,0.98);aHands.rotation.y=Math.PI/2;body.add(aHands);
   const aShoulder=new THREE.Object3D();aShoulder.position.set(0.86,2.0,-0.06);aShoulder.rotation.y=0.45;body.add(aShoulder);
-  shadowAll(root);
+  shadowAll(root);ov.castShadow=false;ov.raycast=()=>{};
   root.traverse(m=>{if(m.isMesh)m.userData.who='her';});
-  return {root,body,legs,arms,head,faceMat,neckMat,skinMat,aHands,aShoulder,faceDir:dW.clone().normalize()};
+  return {root,body,legs,arms,head,faceMat,hd,ovM,neckMat,skinMat,aHands,aShoulder,faceDir:dW.clone().normalize()};
 }
 const FACEYAW=Math.atan2(3.0,16.5); // body turned square to the camera
 const P=makePushpita(); scene.add(P.root); P.root.rotation.y=FACEYAW;
@@ -519,10 +813,15 @@ function sculpt(g,fn){const p=g.attributes.position,n=p.count,col=new Float32Arr
     const q=Math.hypot(x,y,z)||1;for(const i of L)nm.setXYZ(i,x/q,y/q,z/q);}
   return g;}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-const CAT_O=new THREE.Color('#f5973f'), CAT_D=new THREE.Color('#c8601d'), CAT_C=new THREE.Color('#fff1de');
-function catPaint(c,dark,cream){c.copy(CAT_O).lerp(CAT_D,dark*(1-cream)).lerp(CAT_C,cream);}
+// looks: Chini = from his photo (pale golden-fawn, cream-white face/chest/paws, no stripes, big dark eyes with a thin
+// amber ring, dark tail tip); Rini = his girlfriend: sleek white, green almond eyes with kajal, lashes, pearl collar
+const LOOKS={
+  chini:{o:'#d6b383',d:'#a8814f',c:'#f8f2e9',tip:'#4d463f',ear:'#cfa977',stripe:0,mark:0.45,creamBody:0.15,creamFace:1,earS:1.18,eye:'chini'},
+  rini:{o:'#fbf8f6',d:'#e9dfda',c:'#ffffff',tip:null,ear:'#f7f1ee',stripe:0,mark:0,creamBody:0,creamFace:0,earS:1,eye:'rini'}};
 
-function makeChini(){
+function makeCat(look){
+  const LK=LOOKS[look],CO=new THREE.Color(LK.o),CD=new THREE.Color(LK.d),CC=new THREE.Color(LK.c),CT=LK.tip&&new THREE.Color(LK.tip);
+  const catPaint=(c,dark,cream)=>c.copy(CO).lerp(CD,dark*(1-cream)).lerp(CC,cream);
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
   const pink=MS('#f58aa0',{roughness:0.6}), dark=MS('#2a1a12',{roughness:0.5}), earIn=MS('#ffb3c0',{roughness:0.85});
   // torso: pear shaped loaf, round haunches, cream belly and chest, tabby rings on the back
@@ -530,8 +829,8 @@ function makeChini(){
   const torso=new THREE.Mesh(sculpt(tg,(v,c)=>{const x=v.x,y=v.y,z=v.z,rear=Math.max(0,-z);
       let sx=0.32*(1+0.16*rear), sy=0.27*(1+0.12*rear);if(y<0)sy*=0.9;
       const X=x*sx, Y=y*sy+0.37+0.06*Math.max(0,z)*(y>0?1:0.4), Z=z*0.48;
-      const stripe=smooth(0.35,0.75,Math.sin(z*12+Math.sin(x*5)*0.9))*smooth(-0.15,0.35,y);
-      const cream=Math.max(smooth(-0.25,-0.6,y),smooth(0.55,0.85,z)*smooth(0.35,-0.1,y));
+      const stripe=LK.stripe*smooth(0.35,0.75,Math.sin(z*12+Math.sin(x*5)*0.9))*smooth(-0.15,0.35,y);
+      const cream=Math.max(smooth(-0.25+LK.creamBody,-0.6+LK.creamBody,y),smooth(0.55,0.85,z)*smooth(0.35+LK.creamBody,-0.1,y));
       catPaint(c,stripe,cream);v.set(X,Y,Z);return 1;}),furMat(0,0.055,7));
   addFur(torso,0.055,7);body.add(torso);
   // legs: short and soft, cream paws
@@ -541,7 +840,7 @@ function makeChini(){
     const leg=new THREE.Mesh(sculpt(lg,(v,c)=>{const y=v.y; // capsule: y from -1.5 to 1.5
         const t=(y+1.5)/3, r=(z<0?0.082:0.072)*(1+0.22*smooth(0.25,0,t));
         v.set(v.x*r,t*0.28-0.07,v.z*r*1.12+0.02*smooth(0.2,0,t));
-        catPaint(c,0.35*smooth(0.3,0.8,Math.sin(t*20))*smooth(0.25,0.5,t),smooth(0.22,0.08,t));return 0.55+0.45*smooth(0.1,0.3,t);}),furMat(0,0.035,5));
+        catPaint(c,LK.stripe*0.35*smooth(0.3,0.8,Math.sin(t*20))*smooth(0.25,0.5,t),LK.creamBody?Math.max(0.75,smooth(0.22,0.08,t)):smooth(0.22,0.08,t));return 0.55+0.45*smooth(0.1,0.3,t);}),furMat(0,0.035,5));
     leg.position.set(x,0.07,z);addFur(leg,0.035,5);body.add(leg);paws.push(leg);}
   // head: wide and round with fluffy cheeks, a soft muzzle, "M" stripes on the forehead
   const head=new THREE.Group();head.position.set(0,0.74,0.36);body.add(head);
@@ -552,11 +851,14 @@ function makeChini(){
       const ck=Math.exp(-((y+0.28)**2)/0.07)*Math.max(0,Math.abs(x)-0.25);X*=1+0.5*ck;Y-=0.03*ck;
       let mz=0;if(z>0){Z*=0.92;mz=Math.exp(-(x*x*9+(y+0.32)**2*13));Z+=0.075*mz*z;}
       const fz=Math.max(0,z);
-      const cream=Math.max(smooth(0.25,0.75,Math.exp(-(x*x*5+(y+0.42)**2*6))*fz*1.4),smooth(-0.55,-0.85,y));
+      let cream=Math.max(smooth(0.25,0.75,Math.exp(-(x*x*5+(y+0.42)**2*6))*fz*1.4),smooth(-0.55,-0.85,y));
+      if(LK.creamFace){cream=Math.max(cream,smooth(0.22,-0.12,y)*smooth(-0.2,0.45,z)*0.95);                          // cream cheeks, muzzle, chin
+        for(const e of EYE)cream=Math.max(cream,0.9*Math.exp(-((x-e[0])**2+(y-e[1]+0.06)**2)/0.06)*smooth(0.3,0.6,z));} // pale rings round the eyes
       let stripe=0;
       if(y>0.2&&z>0.15&&Math.abs(x)<0.55)stripe=smooth(0.45,0.8,Math.sin(x*17+1.57))*smooth(0.2,0.45,y);           // M on the forehead
       if(y>0.35&&z<=0.15)stripe=Math.max(stripe,smooth(0.4,0.8,Math.sin(z*11))*smooth(0.35,0.6,y));
       if(Math.abs(x)>0.55&&y<0.25&&y>-0.3)stripe=Math.max(stripe,smooth(0.5,0.85,Math.sin(y*16+2))*0.8);            // cheek stripes
+      stripe*=LK.stripe;if(LK.mark)stripe=Math.max(stripe,LK.mark*smooth(0.15,0.6,y)*smooth(-0.1,0.4,z)*(1-cream));  // darker golden forehead
       catPaint(c,stripe,cream);
       let fl=1;for(const e of EYE){const d=Math.hypot(x-e[0],y-e[1]);if(z>0.4)fl=Math.min(fl,smooth(0.17,0.3,d));}
       if(z>0.6)fl=Math.min(fl,0.45+0.55*(1-mz));
@@ -565,36 +867,62 @@ function makeChini(){
   addFur(skull,0.04,6);head.add(skull);
   // ears: soft rounded triangles, pink inside with white tufts
   const ears=[];
-  for(const sd of[-1,1]){const e=new THREE.Group();e.position.set(sd*0.17,0.19,-0.03);e.rotation.z=-sd*0.32;head.add(e);
+  for(const sd of[-1,1]){const e=new THREE.Group();e.position.set(sd*0.17,0.19,-0.03);e.rotation.z=-sd*0.32;e.scale.setScalar(LK.earS);head.add(e);
     const eg=new THREE.ConeGeometry(0.13,0.25,28,8);eg.translate(0,0.125,0);
     const ep=eg.attributes.position;for(let i=0;i<ep.count;i++){const y=ep.getY(i),t=y/0.25;const k=1-0.35*t*t;ep.setX(i,ep.getX(i)*k);ep.setZ(i,ep.getZ(i)*0.42*k-0.03*t*t);}
     eg.computeVertexNormals();
-    const outer=new THREE.Mesh(eg,MS('#f0913b',{roughness:0.9}));e.add(outer);
+    const outer=new THREE.Mesh(eg,MS(LK.ear,{roughness:0.9}));e.add(outer);
     const ig=eg.clone();const inner=new THREE.Mesh(ig,earIn);inner.scale.set(0.68,0.78,0.5);inner.position.set(0,0.02,0.03);e.add(inner);
     for(let k=0;k<3;k++){const tf=new THREE.Mesh(new THREE.ConeGeometry(0.012,0.09,6),MS('#fffaf2',{roughness:1}));tf.position.set((k-1)*0.025,0.06,0.05);tf.rotation.set(0.5,0,(k-1)*0.35);e.add(tf);}
     ears.push(e);}
   // big glossy eyes: dark rim, green iris, tall pupil, two sparkles
   const eyesO=new THREE.Group(),eyesC=new THREE.Group();head.add(eyesO,eyesC);eyesC.visible=false;
-  const iris=MS('#9cc94a',{roughness:0.15}), pupil=MS('#120a06',{roughness:0.1}), shine=new THREE.MeshBasicMaterial({color:'#ffffff'});
+  const shine=new THREE.MeshBasicMaterial({color:'#ffffff'}), tube=(pts,r,m,par)=>{const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),16,r,6),m);par.add(o);return o;};
   const eyeL=[];for(const sd of[-1,1]){const e=new THREE.Group();e.position.set(sd*0.125,0.03,0.205);e.rotation.y=sd*0.32;eyesO.add(e);eyeL.push(e);
     const b=(r,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,28,20),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);e.add(o);return o;};
-    b(0.082,dark,0,0,0,1,1.1,0.5);b(0.072,iris,0,0,0.008,1,1.1,0.55);b(0.05,pupil,0,0,0.028,0.72,1.25,0.55);
-    b(0.022,shine,0.024,0.036,0.05,1,1,0.5);b(0.011,shine,-0.022,-0.026,0.048,1,1,0.5);
-    const cl=new THREE.Mesh(new THREE.TorusGeometry(0.058,0.012,8,20,Math.PI),dark);cl.position.set(sd*0.125,0.01,0.25);eyesC.add(cl);}
+    if(LK.eye==='chini'){ // his photo: big round eyes, wide black pupils, thin golden-amber ring, dark rim, big bright catch-light
+      e.position.set(sd*0.13,0.035,0.2);
+      b(0.094,dark,0,0,0,1,1.04,0.5);b(0.086,MS('#c8952e',{roughness:0.2}),0,0,0.008,1,1.04,0.55);
+      b(0.074,MS('#b07c22',{roughness:0.2}),0,0,0.014,1,1.04,0.55);b(0.068,MS('#0b0705',{roughness:0.05}),0,0,0.026,1,1.03,0.55);
+      b(0.026,shine,sd*0.012+0.018,0.03,0.058,1,1,0.5);b(0.012,shine,-0.026,-0.03,0.055,1,1,0.5);
+      const cl=new THREE.Mesh(new THREE.TorusGeometry(0.066,0.012,8,20,Math.PI),dark);cl.position.set(sd*0.13,0.015,0.25);eyesC.add(cl);
+    }else{ // Rini: green almond eyes, half-closed lids with pink-lilac eye shadow, kajal with a wing, long lashes
+      e.rotation.z=sd*0.12;
+      b(0.084,dark,0,0,0,1.12,0.92,0.5);b(0.075,MS('#4fbf72',{roughness:0.15}),0,0,0.008,1.12,0.92,0.55);
+      b(0.05,MS('#0b0705',{roughness:0.05}),0,0,0.028,0.42,1.08,0.55);
+      b(0.018,shine,0.024,-0.014,0.05,1,1,0.5);b(0.009,shine,-0.026,-0.036,0.046,1,1,0.5);
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(0.088,28,14,0,Math.PI*2,0,1.25),MS('#e7bfdc',{roughness:0.75}));lid.scale.set(1.12,0.92,0.58);lid.position.z=0.004;lid.rotation.x=0.42;e.add(lid);
+      // the lid edge (after the tilt) runs from y .023 at the corners to y .004 in the middle, out front at z .056
+      const k=MS('#0d0a0a',{roughness:0.4}),edge=x=>{const u=Math.min(1,Math.abs(x)/0.094);return [x,0.004+0.019*u*u,0.012+0.047*Math.sqrt(1-u*u)];};
+      tube([-0.094,-0.06,-0.03,0,0.03,0.06,0.094].map(edge),0.008,k,e);                                                  // kajal on the lid edge
+      tube([[-0.08,-0.035,0.03],[-0.03,-0.064,0.042],[0.04,-0.056,0.038],[0.094,0.016,0.014]],0.004,k,e);              // thin lower line
+      tube([edge(sd*0.094),[sd*0.118,0.036,0.008],[sd*0.14,0.06,0]],0.0065,k,e);                                         // wing flick
+      for(let i=0;i<4;i++){const q=edge(sd*(0.03+i*0.02));tube([q,[q[0]+sd*0.01,q[1]+0.022,q[2]+0.004],[q[0]+sd*0.028,q[1]+0.038,q[2]-0.008]],0.0035,k,e);} // lashes
+      const cl=new THREE.Mesh(new THREE.TorusGeometry(0.064,0.011,8,20,Math.PI),k);cl.position.set(sd*0.125,0.01,0.25);eyesC.add(cl);
+      for(let i=0;i<3;i++)tube([[sd*(0.155+i*0.02),0.005,0.245],[sd*(0.17+i*0.025),-0.02,0.24],[sd*(0.18+i*0.03),-0.035,0.23]],0.003,k,eyesC);}}
   // nose, mouth, whiskers
   const nose=new THREE.Mesh(new THREE.SphereGeometry(0.03,20,14),pink);nose.scale.set(1.4,0.85,0.8);nose.position.set(0,-0.04,0.315);head.add(nose);
   const mouthC=new THREE.Group();head.add(mouthC);
-  for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(0.028,0.007,8,14,Math.PI),dark);m.rotation.z=Math.PI;m.position.set(sd*0.028,-0.08,0.316);mouthC.add(m);}
+  for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(0.028,LK.eye==='rini'?0.009:0.007,8,14,Math.PI),LK.eye==='rini'?MS('#d2386a',{roughness:0.35}):dark);m.rotation.z=Math.PI;m.position.set(sd*0.028,-0.08,0.316);mouthC.add(m);}
   const mouthO=new THREE.Mesh(new THREE.SphereGeometry(0.05,20,14),MS('#8a2436',{roughness:0.5}));mouthO.scale.set(1,1.25,0.5);mouthO.position.set(0,-0.115,0.29);mouthO.visible=false;head.add(mouthO);
   const whM=MS('#ffffff',{roughness:0.6});
   for(const sd of[-1,1])for(let k=0;k<3;k++){const y0=-0.065+(1-k)*0.018;
     const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(sd*0.07,y0,0.285),new THREE.Vector3(sd*0.24,y0+0.03+(1-k)*0.02,0.27),new THREE.Vector3(sd*0.38,y0-0.01+(1-k)*0.05,0.2));
     head.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,0.004,5),whM));}
+  if(look==='rini'){ // blush cheeks + pearl collar with a heart charm
+    const bl=new THREE.MeshBasicMaterial({color:'#ff8fb0',transparent:true,opacity:0.5,depthWrite:false});
+    for(const sd of[-1,1]){const d=new THREE.Mesh(new THREE.CircleGeometry(0.05,20),bl);d.position.set(sd*0.2,-0.065,0.27);d.rotation.y=sd*0.75;d.scale.y=0.7;d.renderOrder=2;head.add(d);}
+    const col=new THREE.Group();col.position.set(0,0.6,0.42);col.rotation.x=-0.95;body.add(col);
+    const pm=MS('#fffaf2',{roughness:0.25,metalness:0.1});
+    for(let i=0;i<18;i++){const a=i/18*Math.PI*2,p=new THREE.Mesh(new THREE.SphereGeometry(0.029,12,8),pm);p.position.set(Math.cos(a)*0.215,Math.sin(a)*0.18,0);col.add(p);}
+    const hs=new THREE.Shape();hs.moveTo(0,-0.05);hs.bezierCurveTo(-0.06,-0.005,-0.035,0.04,0,0.015);hs.bezierCurveTo(0.035,0.04,0.06,-0.005,0,-0.05);
+    const hm=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:0.012,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:2}),MS('#e0245e',{roughness:0.3,metalness:0.2}));
+    hm.position.set(0,-0.232,0.03);hm.rotation.x=0.95;col.add(hm);}
   // tail: one smooth tapered fluffy tube that follows the tail points
   const tail=[];for(let i=0;i<16;i++){const o=new THREE.Object3D();root.add(o);tail.push(o);}
   const TS=40,TR=14,tgeo=new THREE.BufferGeometry(),NV=(TS+1)*(TR+1);
   const tpos=new Float32Array(NV*3),tnor=new Float32Array(NV*3),tuv=new Float32Array(NV*2),tcol=new Float32Array(NV*3),tfl=new Float32Array(NV),idx=[],cc=new THREE.Color();
-  for(let i=0;i<=TS;i++){const t=i/TS;catPaint(cc,smooth(0.2,0.7,Math.sin(t*Math.PI*2*4.5))*smooth(0.05,0.15,t),0);
+  for(let i=0;i<=TS;i++){const t=i/TS;catPaint(cc,LK.stripe*smooth(0.2,0.7,Math.sin(t*Math.PI*2*4.5))*smooth(0.05,0.15,t)+(LK.mark?0.35*smooth(0.1,0.5,t):0),0);if(CT)cc.lerp(CT,smooth(0.62,0.9,t));
     for(let j=0;j<=TR;j++){const k=i*(TR+1)+j;tuv[k*2]=j/TR;tuv[k*2+1]=t*4;tcol[k*3]=cc.r;tcol[k*3+1]=cc.g;tcol[k*3+2]=cc.b;tfl[k]=1;
       if(i<TS&&j<TR){const a=k,b=k+TR+1;idx.push(a,b,a+1,b,b+1,a+1);}}}
   tgeo.setAttribute('position',new THREE.BufferAttribute(tpos,3));tgeo.setAttribute('normal',new THREE.BufferAttribute(tnor,3));
@@ -620,7 +948,9 @@ function makeChini(){
   root.traverse(m=>{if(m.isMesh)m.userData.who='cat';});
   return {root,body,head,ears,eyesO,eyesC,eyeL,mouthC,mouthO,tail,paws,tailBase,updateTail};
 }
-const C=makeChini(); scene.add(C.root);
+const C=makeCat('chini'); scene.add(C.root);
+const RC=makeCat('rini'); RC.root.scale.setScalar(0.94); RC.root.visible=false; scene.add(RC.root);
+RC.root.traverse(m=>{if(m.isMesh)m.userData.who='rini';});
 
 // ---------------- anger glow ----------------
 const auraTex=canvasTex(128,128,(g,W,H)=>{const gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,30,40,1)');gr.addColorStop(0.45,'rgba(255,40,40,.55)');gr.addColorStop(1,'rgba(255,40,40,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);});
@@ -656,10 +986,12 @@ function teaseHer(){
 }
 function tossHer(v){
   if(H.air)return;H.air=true;H.vel.copy(v);H.vel.x=clamp(H.vel.x,-4,4);H.vel.z=clamp(H.vel.z,-1.5,0.5);react('ouch',9);say('Aaaah! 😱','',1.2);sfx.whoosh();
-  if(free())rescueCat();
+  if(free()&&!DATE.on)rescueCat();
 }
 function herLanded(){
   H.air=false;sfx.thud();H.hop=0.3;
+  if(DATE.on){react('angry',2.6);setAnger(Math.max(H.anger+0.05,0.34));sfx.huff();
+    say(rnd(['Chini is too busy with Rini to save me! 😤','Hmph! Chini has a girlfriend now… nobody saves me 😤','Even my cat left me for Rini! 😤',"Chini! I fell!… He didn't even look 😤"]),'mad joke',2.8);return;}
   if(H.anger>0.25){react('angry',2.4);say(rnd(['First my cat, now me?!','Seriously?! 😠',"That's it. I'm not talking to you! 😠"]),'mad');setAnger(H.anger+0.12);sfx.mad();return;}
   // tossing her always makes her a little angry
   react('angry',2.6);setAnger(0.34);sfx.huff();
@@ -674,16 +1006,18 @@ function teaseCat(){
 function petCat(){
   catMood('purr',2.2);K.purr=2.2;sfx.purr();
   puffHearts(C.head.getWorldPosition(V()).add(new THREE.Vector3(0,0.4,0)),2);
-  if(H.anger>0.25){H.anger=Math.max(0,H.anger-0.22);say(rnd(['…okay. She likes that.','Hmm… be gentle with her.']));}
-  else{react('happy',2.2);say(rnd(['Aww, Chini likes you 💕','Look, she is purring! 🥰','Good girl, Chini 💕']),'love');}
+  if(H.anger>0.25){H.anger=Math.max(0,H.anger-0.22);say(rnd(['…okay. He likes that.','Hmm… be gentle with him.']));}
+  else{react('happy',2.2);say(rnd(['Aww, Chini likes you 💕','Look, he is purring! 🥰','Good boy, Chini 💕']),'love');}
 }
-function tailPullStart(){catMood('hiss',9);sfx.yowl();setAnger(0.62);react(null,0);say(rnd(['NOT HER TAIL!! 😡','Let go of Chini\'s tail!! 😡','Leave her tail NOW!']),'mad',2.6);sfx.mad();}
+function tailPullStart(){catMood('hiss',9);sfx.yowl();setAnger(0.62);react(null,0);say(rnd(['NOT HIS TAIL!! 😡','Let go of Chini\'s tail!! 😡','Leave his tail NOW!']),'mad',2.6);sfx.mad();}
 function tossCat(v){
   if(K.mode==='fly')return;
   K.mode='fly';K.vel.copy(v);K.spin.set((Math.random()-.5)*8,(Math.random()-.5)*6,(Math.random()-.5)*8);catMood('scared',9);sfx.scream();sfx.whoosh();
   setAnger(1);say(rnd(['CHINI!!! 😱','NOOO! MY BABY!!','How DARE you!!! 😡']),'mad',2.4);sfx.mad();
 }
 function catBack(){ // safe in her arms again
+  if(K.fromDate){K.fromDate=false;catMood('purr',1.6);sfx.purr(0.6);react('happy',2.4);
+    say(rnd(['Welcome back, Romeo 😄💕','Did you have fun with Rini? 🥰','My little lover boy is back 💕','So… you like her a lot, hmm? 😏']),'love',2.6);return;}
   if(K.rescue){K.rescue=false;catMood('purr',1.6);sfx.purr();
     if(H.anger>0.25){say(rnd(['At least Chini cares about me! 😤','Only Chini loves me. Hmph! 😤']),'mad',2.4);return;}
     react('love',2.4);say(rnd(['My hero, Chini! 🥰','You came to save me? 🥺💕','Chini saved me! 💕']),'love',2.4);return;}
@@ -716,8 +1050,8 @@ function makeToys(){
 const TOYS=makeToys();
 for(const k of['ball','mouse','box']){const o=TOYS[k];o.visible=false;shadowAll(o);o.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.userData.noPick=true;}});scene.add(o);}
 const TOY={kind:null,pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,wind:0,air:false,flip:0,flipA:0,dir(){return new THREE.Vector3(Math.sin(this.yaw),0,Math.cos(this.yaw));}};
-Object.assign(H,{idle:0,jokeAt:18,joke:null,hands:0,kiss:0,hug:false,hugH:0,sweetT:6,sweetFirst:false,fr:0});
-Object.assign(K,{ph:'',phT:0,rest:0,paw:0,crouch:0,moving:false,toPlay:false,rescue:false,jump:null});
+Object.assign(H,{glance:0,gz:0,idle:0,jokeAt:18,joke:null,hands:0,kiss:0,hug:false,hugH:0,sweetT:6,sweetFirst:false,fr:0});
+Object.assign(K,{ph:'',phT:0,rest:0,paw:0,crouch:0,moving:false,toPlay:false,rescue:false,jump:null,look:null,lean:0,shut:false,blinkOff:0,fromDate:false});
 // she is free while Chini plays (K.toPlay: Chini's jumps while playing count too)
 const free=()=>(K.mode==='play'||K.mode==='jump'&&K.toPlay)&&!K.rescue;
 const inPlay=(p,m)=>{p.x=clamp(p.x,PLAY.x0+m,PLAY.x1-m);p.z=clamp(p.z,PLAY.z0+m,PLAY.z1-m);return p;};
@@ -726,10 +1060,11 @@ function randomSpot(){for(let i=0;i<40;i++){const p=new THREE.Vector3(PLAY.x0+0.
   if(Math.hypot(p.x,p.z-0.85)>1.6&&p.distanceTo(BOXP)>0.9)return p;}return new THREE.Vector3(-2,0,1.2);}
 function jumpTo(to,h,dur,then){const yaw=Math.hypot(to.x-K.pos.x,to.z-K.pos.z)>0.05?Math.atan2(to.x-K.pos.x,to.z-K.pos.z):K.yaw;
   K.mode='jump';K.jump={from:K.pos.clone(),to:to.clone(),t:0,dur,h,q0:K.q.clone(),q1:new THREE.Quaternion().setFromAxisAngle(_Y,yaw),yaw,then};}
+// play area fits the screen (narrow on phones)
+function fitPlay(){const hw=camera.position.distanceTo(LOOK)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;PLAY.x1=clamp(hw-0.45,1.7,2.9);PLAY.x0=-PLAY.x1;BOXP.x=Math.min(1.95,PLAY.x1-0.45);BOXP.z=PLAY.x1<2.4?1.75:0.95;} // narrow: box forward, so a cat fits between it and her
 function giveToy(kind){
   show(null);ac();H.idle=0;
-  // play area fits the screen (narrow on phones)
-  const hw=camera.position.distanceTo(LOOK)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;PLAY.x1=clamp(hw-0.45,1.7,2.9);PLAY.x0=-PLAY.x1;BOXP.x=Math.min(1.95,PLAY.x1-0.45);
+  fitPlay();
   if(H.anger>0.25){say(rnd(["Not now… I'm still upset 😤",'Hmph. No toys now.']),'mad');return;}
   if(H.air||!(K.mode==='held'||free())){say('Wait… where is Chini? 🐾');return;}
   const wasInBox=K.mode==='play'&&K.ph==='inbox';
@@ -739,7 +1074,7 @@ function giveToy(kind){
   else{TOY.pos.copy(randomSpot());TOY.yaw=Math.random()*6.28;
     if(kind==='ball'){TOY.pos.y=2.2;TOY.air=true;TOY.vel.set((Math.random()-.5)*1.5,0,(Math.random()-.5)*1.5);}else TOY.wind=5;}
   const T=TOYS[kind];T.position.copy(TOY.pos);T.rotation.set(0,TOY.yaw,0);
-  K.ph='chase';K.phT=0;
+  K.ph='chase';K.phT=0;if(DATE.on){DATE.force='toy';DATE.act='';}
   if(K.mode==='held'){
     const d=TOY.pos.clone().sub(H.pos);d.y=0;d.normalize();
     const land=inPlay(H.pos.clone().add(new THREE.Vector3(d.x*1.1,0,0.6+d.z*0.5)),0.3);land.y=0;
@@ -765,6 +1100,9 @@ const turnTo=(y,dt,k)=>{let a=y-K.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));K.ya
 function catWalk(target,speed,dt){const d=target.clone().sub(K.pos);d.y=0;const L=d.length();
   if(L>0.03){K.pos.addScaledVector(d.normalize(),Math.min(L,dt*speed));K.pos.y=0;awayFromHer(K.pos,0.72);turnTo(Math.atan2(d.x,d.z),dt);K.walkT+=dt*speed*5.4;K.moving=true;}return L;}
 function playCat(dt){
+  if(DATE.on&&R.mode==='date'&&DATE.act&&DATE.act!=='toy'){dateChini(dt);return;}
+  if(!TOY.kind||!DATE.on&&R.mode!=='off'){K.lean=0;K.look=RC.root.visible?R.pos:null;return;} // Rini leaving: he watches her
+  K.look=K.ph!=='inbox'?TOY.pos:null;
   K.phT+=dt;const tp=TOY.pos,to=tp.clone().sub(K.pos);to.y=0;const dist=to.length(),look=Math.atan2(to.x,to.z);
   if(TOY.kind==='ball'){
     if(K.ph==='chase'){
@@ -773,7 +1111,7 @@ function playCat(dt){
       if(catWalk(goal,3.0,dt)<0.12||dist<0.45&&!TOY.air){K.ph='bat';K.phT=0;K.hit=false;}}
     else if(K.ph==='bat'){turnTo(look,dt);K.paw=Math.sin(Math.min(1,K.phT/0.32)*Math.PI);
       if(!K.hit&&K.phT>0.15){K.hit=true;const a=look+(Math.random()-.5)*1.4,sp=2.2+Math.random()*1.6;
-        TOY.vel.set(Math.sin(a)*sp,Math.random()<0.3?2.4:0,Math.cos(a)*sp);if(TOY.vel.y>0)TOY.air=true;if(Math.random()<0.4)sfx.mrrp();}
+        TOY.vel.set(Math.sin(a)*sp,Math.random()<0.3?2.4:0,Math.cos(a)*sp);if(TOY.vel.y>0)TOY.air=true;catChat(1,0.8);}
       if(K.phT>0.42){K.ph=Math.random()<0.22?'rest':'chase';K.phT=0;K.rest=1+Math.random()*1.5;}}
     else{turnTo(look,dt,4);if(K.phT>K.rest){K.ph='chase';K.phT=0;}}
   }else if(TOY.kind==='mouse'){
@@ -782,14 +1120,13 @@ function playCat(dt){
       if(K.phT>0.6){const aim=tp.clone().addScaledVector(TOY.dir(),TOY.wind>0&&!TOY.air?0.4:0);aim.y=0;inPlay(aim,0.2);
         jumpTo(aim,0.55,0.45,()=>{K.mode='play';K.ph='rest';K.phT=0;K.rest=0.8+Math.random();
           const aw=TOY.pos.clone().sub(K.pos);aw.y=0;
-          if(aw.length()<0.7){const a=Math.random()*6.28;TOY.vel.set(Math.sin(a)*1.6,2.8,Math.cos(a)*1.6);TOY.air=true;TOY.flip=1;TOY.wind=4+Math.random()*3;sfx.mrrp();}});}}
+          if(aw.length()<0.7){const a=Math.random()*6.28;TOY.vel.set(Math.sin(a)*1.6,2.8,Math.cos(a)*1.6);TOY.air=true;TOY.flip=1;TOY.wind=4+Math.random()*3;catChat(1,0.8);}});}}
     else{turnTo(look,dt,4);if(K.phT>K.rest){K.ph='chase';K.phT=0;}}
   }else if(TOY.kind==='box'){
     if(K.ph==='chase'){const side=K.pos.clone().sub(BOXP);side.y=0;if(side.length()<0.01)side.set(0,0,1);
       const front=inPlay(BOXP.clone().addScaledVector(side.normalize(),0.9),0.2);front.y=0;
-      if(catWalk(front,2.6,dt)<0.1){K.ph='jumpin';jumpTo(BOXP.clone().setY(0.03),0.8,0.5,()=>{K.mode='play';K.ph='inbox';K.phT=0;K.rest=7+Math.random()*5;sfx.mrrp();});}}
+      if(catWalk(front,2.6,dt)<0.1){K.ph='jumpin';jumpTo(BOXP.clone().setY(0.03),0.8,0.5,()=>{K.mode='play';K.ph='inbox';K.phT=0;K.rest=7+Math.random()*5;catChat(1,0.8);});}}
     else if(K.ph==='inbox'){const c=K.phT%3.2,duck=c>2.1&&c<2.9;K.pos.y=lerp(K.pos.y,duck?-0.42:0.03,Math.min(1,dt*10));
-      if(c<dt)sfx.mrrp();
       turnTo(Math.atan2(camera.position.x-K.pos.x,camera.position.z-K.pos.z)+Math.sin(K.phT*0.7)*0.8,dt,3);
       if(K.phT>K.rest){const a=K.phT*2.3,out=awayFromHer(inPlay(BOXP.clone().add(new THREE.Vector3(Math.sin(a)*1.15,0,Math.cos(a)*1.15)),0.3),1.2);out.y=0;
         K.ph='out';jumpTo(out,0.75,0.5,()=>{K.mode='play';K.ph='rest';K.phT=0;K.rest=1.5+Math.random()*1.5;});}}
@@ -819,6 +1156,176 @@ function updateToy(dt){
   else{if(TOY.flip)TOY.flipA+=dt*12;T.rotation.set(TOY.flipA,TOY.yaw,0);
     if(TOY.wind>0&&!TOY.air){T.position.y+=Math.abs(Math.sin(tAll*30))*0.008;TOYS.key.rotation.z+=dt*8;}}
 }
+
+// ---------------- Rini: Chini's girlfriend comes in through the window ----------------
+const R={mode:'off',pos:V(),q:new THREE.Quaternion(),yaw:0,walkT:0,moving:false,paw:0,crouch:0,mood:'normal',moodT:0,purr:0,shake:0,pull:null,pose:'',
+  look:null,lean:0,shut:false,blinkOff:2.1,jump:null,ph:'',phT:0,tgt:null,cool:0};
+const DATE={on:false,act:'',actT:0,dur:0,last:'',force:'',runner:'R',spot:null,backT:0,heartT:0,greeted:false};
+// what Pushpita says after she glances at the two of them
+const DATE_LINES=['Look at them… just like us 🙈💕','Even Chini found his someone 🥰',"Rini is pretty… but you only look at me, okay? 😳",
+  "Chini blushes just like me when you're near 🙈",'If he can be romantic, why can\'t you? 😏💕',"They're cuddling… should we? 🙈",
+  'Chini is in love… and so am I 💕',"I want a love like theirs… with you 🥺💕","Shh, don't disturb them… stay here with me 💕",
+  'Two cats, two hearts… and us 🙈','You make my heart purr too 😳💕','Look how he looks at her… you look at me like that 🙈',
+  "Cats chase each other… I'd let you catch me 🙈💕",'Rini is lucky. So am I 💕'];
+const SILL_Y=2.44, sillAt=z=>new THREE.Vector3(WIN.position.x,SILL_Y,z);
+const rTurn=(y,dt,k)=>{let a=y-R.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));R.yaw+=a*Math.min(1,dt*(k||10));R.q.setFromAxisAngle(_Y,R.yaw);};
+function rWalk(target,speed,dt,near){const d=target.clone().sub(R.pos);d.y=0;const L=d.length();
+  if(L>0.03){R.pos.addScaledVector(d.normalize(),Math.min(L,dt*speed));R.pos.y=0;awayFromHer(R.pos,0.72);
+    if(!near){const k=R.pos.clone().sub(K.pos);k.y=0;const kl=k.length();if(kl<0.62&&kl>1e-3&&K.mode!=='held')R.pos.addScaledVector(k.normalize(),0.62-kl);} // don't walk through Chini
+    turnTo2(Math.atan2(d.x,d.z),dt);R.walkT+=dt*speed*5.4;R.moving=true;}return L;}
+const turnTo2=(y,dt)=>rTurn(y,dt);
+function rJump(to,h,dur,then){const yaw=Math.hypot(to.x-R.pos.x,to.z-R.pos.z)>0.05?Math.atan2(to.x-R.pos.x,to.z-R.pos.z):R.yaw;
+  R.jump={from:R.pos.clone(),to:to.clone(),t:0,dur,h,q0:R.q.clone(),q1:new THREE.Quaternion().setFromAxisAngle(_Y,yaw),yaw,then};}
+const yawTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+// chaser aims just behind the runner, not into her body
+const behind=(me,other)=>{const d=me.clone().sub(other);d.y=0;const L=d.length()||1;return other.clone().addScaledVector(d,0.9/L).setY(0);};
+const coupleMid=()=>K.pos.clone().add(R.pos).multiplyScalar(0.5).setY(0.5);
+// a place the camera can see (not hidden behind Pushpita), with room for two cats side by side
+// hidden = behind her from the camera; m = room each side (two cats side by side need more)
+const visible=p=>!(Math.abs(p.x-H.pos.x)<1.25&&p.z<H.pos.z+0.55);
+function visSpot(m){for(let i=0;i<80;i++){const p=new THREE.Vector3(PLAY.x0+m+Math.random()*(PLAY.x1-PLAY.x0-2*m),0,PLAY.z0+0.4+Math.random()*(PLAY.z1-PLAY.z0-0.65));
+    if(visible(p)&&Math.hypot(p.x-H.pos.x,p.z-H.pos.z)>1.05&&p.distanceTo(BOXP)>(TOY.kind==='box'?1.2:0)-0.01)return p;}
+  return new THREE.Vector3(0,0,PLAY.z1-0.3);}
+const dateSpot=()=>visSpot(0.7);
+function farSpot(from){let best=null,bd=-1;for(let i=0;i<6;i++){const p=visSpot(0.3),d=p.distanceTo(from);if(d>bd){bd=d;best=p;}}return best;}
+// 💕 button: call her, or send her home
+function callRini(){
+  show(null);ac();H.idle=0;
+  if(R.mode==='date'){riniLeave();return;}
+  if(R.mode!=='off')return; // already coming in / going out
+  if(H.anger>0.25){say(rnd(["Not now… I'm still upset 😤",'Hmph. No visitors now.']),'mad');return;}
+  if(H.air||!(K.mode==='held'||free())){say('Wait… where is Chini? 🐾');return;}
+  fitPlay();fitWin();DATE.on=true;DATE.act='';DATE.last='';DATE.greeted=false;DATE.backT=0;
+  RC.root.visible=true;R.mode='enter';R.ph='in';R.phT=0;R.yaw=0;R.q.identity();R.pos.copy(sillAt(FLOOR_Z0-0.6));R.mood='normal';R.lean=0;R.shut=false;
+  rJump(sillAt(FLOOR_Z0+0.32),0.35,0.55,()=>{R.ph='sill';R.phT=0;sfx.meow(RINI_V,0.7);});
+  say("Oh! Who's that at the window? 😮",'',2);
+}
+function chiniJoin(){ // Chini jumps down from her arms to go to Rini
+  if(K.mode!=='held'||H.air)return;
+  const d=R.pos.clone().sub(H.pos);d.y=0;d.normalize();
+  const land=inPlay(H.pos.clone().add(new THREE.Vector3(d.x*1.1,0,0.6+d.z*0.5)),0.3);land.y=0;
+  K.toPlay=true;K.rescue=false;K.ph='';jumpTo(land,0.7,0.55,()=>{K.mode='play';});sfx.mrrp(1,0.8);
+  H.sweetT=3;H.read=null;}
+function riniLeave(){
+  DATE.on=false;DATE.act='';R.mode='leave';R.ph='walk';R.phT=0;R.lean=0;R.shut=false;K.lean=0;K.shut=false;
+  say(rnd(['Bye bye, Rini! 👋💕','Come again soon, Rini 🌸','Aww, she has to go… 🥺']),'love',2.2);}
+function chiniHome(){ // Rini has gone: Chini comes back to Pushpita
+  if(!(K.mode==='play'||K.mode==='jump'&&K.toPlay))return;
+  K.toPlay=false;K.fromDate=true;K.lean=0;K.shut=false;
+  const inBox=K.mode==='play'&&K.ph==='inbox',to=K.pos.clone();to.y=0;const d=H.pos.clone().sub(to);d.y=0;
+  if(d.length()>0.01)to.addScaledVector(d.normalize(),inBox?0.95:0.3);
+  if(inBox||K.mode==='jump'||K.pos.y>0.05)jumpTo(to,0.6,0.45,()=>{K.mode='walk';});else K.mode='walk';}
+function teaseRini(){R.purr=1.6;R.mood='purr';R.moodT=1.6;sfx.mew(RINI_V,0.8);puffHearts(R.pos.clone().add(new THREE.Vector3(0,0.9,0)),1);
+  if(H.anger>0.25)return;react('happy',2);
+  say(rnd(["Isn't Rini pretty? 💕",'Be nice to our guest 😄','Rini, you look lovely today 🌸','Careful, Chini will get jealous 😆']),'love');}
+// pick the next thing they do together
+function nextAct(){
+  let L=['chase','cuddle'];if(TOY.kind)L.push('toy','toy');
+  let a=DATE.force||(DATE.greeted?rnd(L.filter(x=>x!==DATE.last)):'greet');DATE.force='';DATE.greeted=true;
+  DATE.act=a;DATE.last=a;DATE.actT=0;DATE.dur={greet:6,chase:9+Math.random()*3,cuddle:6+Math.random()*2,toy:11+Math.random()*4}[a];
+  K.ph='go';K.phT=0;R.ph='go';R.phT=0;K.lean=R.lean=0;K.shut=R.shut=false;
+  if(a==='cuddle'||a==='greet')DATE.spot=dateSpot();
+  if(a==='chase'){DATE.runner=Math.random()<0.5?'R':'K';R.tgt=farSpot(K.pos);}
+  if(a==='toy'){K.ph='chase';R.ph='toy';}}
+const canSwitch=()=>K.mode==='play'&&K.ph!=='inbox'&&!R.jump;
+// both cats in one place: how each one moves for the current activity
+function dateChini(dt){
+  K.phT+=dt;const a=DATE.act,me=K.pos,other=R.pos;
+  if(a==='greet'){K.look=R.pos;const goal=DATE.spot.clone().add(new THREE.Vector3(-0.6,0,0));
+    if(catWalk(goal,1.8,dt)<0.06)turnTo(yawTo(me,other),dt);return;}
+  if(a==='cuddle'){const goal=DATE.spot.clone().add(new THREE.Vector3(-0.31,0,0));
+    if(K.ph==='go'){K.look=goal;if(catWalk(goal,1.9,dt)<0.05){K.ph='sit';K.phT=0;}}
+    else{const camY=yawTo(me,camera.position);turnTo(camY+0.45,dt,5);K.lean=lerp(K.lean,R.ph==='sit'?1:0,Math.min(1,dt*3));K.shut=R.ph==='sit';K.look=null;}
+    return;}
+  if(a==='chase'){
+    if(K.ph==='tag'){K.paw=DATE.runner==='K'?0:Math.sin(Math.min(1,K.phT/0.35)*Math.PI);turnTo(yawTo(me,other),dt);K.look=R.pos;return;}
+    if(DATE.runner==='K'){K.look=null;if(!K.tgt||catWalk(K.tgt,2.5,dt)<0.15)K.tgt=farSpot(R.pos);}
+    else{K.look=R.pos;catWalk(behind(me,other),2.7,dt);}}}
+function dateRini(dt){
+  R.phT+=dt;const a=DATE.act,me=R.pos,other=K.pos;
+  if(a==='greet'){R.look=K.pos;const goal=DATE.spot.clone().add(new THREE.Vector3(0.6,0,0));
+    if(rWalk(goal,1.8,dt,true)<0.06){rTurn(yawTo(me,other),dt);
+      if(!DATE.kiss&&me.distanceTo(other)<1.35&&K.phT>0.5){DATE.kiss=true;puffHearts(coupleMid().add(new THREE.Vector3(0,0.5,0)),3);sfx.mew(RINI_V,0.6);}}return;}
+  if(a==='cuddle'){const goal=DATE.spot.clone().add(new THREE.Vector3(0.31,0,0));
+    if(R.ph==='go'){R.look=goal;if(rWalk(goal,1.9,dt,true)<0.05){R.ph='sit';R.phT=0;}}
+    else{const camY=yawTo(me,camera.position);rTurn(camY-0.45,dt,5);const on=K.ph==='sit';R.lean=lerp(R.lean,on?-1:0,Math.min(1,dt*3));R.shut=on;R.look=null;
+      if(on){if(!DATE.purred){DATE.purred=true;sfx.purr(0.35);}DATE.heartT-=dt;if(DATE.heartT<0){DATE.heartT=1.6;puffHearts(coupleMid().add(new THREE.Vector3(0,0.6,0)),1);}}}
+    return;}
+  if(a==='chase'){
+    if(R.ph==='tag'){R.paw=DATE.runner==='R'?Math.sin(Math.min(1,R.phT/0.35)*Math.PI):0;rTurn(yawTo(me,other),dt);R.look=K.pos;
+      if(R.phT>0.9){DATE.runner=DATE.runner==='R'?'K':'R';R.ph=K.ph='go';R.phT=K.phT=0;R.tgt=farSpot(K.pos);K.tgt=null;}return;}
+    if(DATE.runner==='R'){R.look=null;if(!R.tgt||rWalk(R.tgt,2.5,dt)<0.15)R.tgt=farSpot(K.pos);}
+    else{R.look=K.pos;rWalk(behind(me,other),2.7,dt,true);}
+    if(me.distanceTo(other)<1.0&&R.phT>1.6){R.ph=K.ph='tag';R.phT=K.phT=0;catChat(DATE.runner==='R'?1:RINI_V,0.5);} // caught! swap
+    return;}
+  // toy: she plays with it too
+  R.look=TOY.pos;const tp=TOY.pos,to=tp.clone().sub(me);to.y=0;const dist=to.length();R.cool-=dt;
+  if(TOY.kind==='ball'){
+    if(R.ph==='bat'){R.paw=Math.sin(Math.min(1,R.phT/0.32)*Math.PI);rTurn(Math.atan2(to.x,to.z),dt);if(R.phT>0.45){R.ph='toy';R.cool=1.6;}return;}
+    const kd=tp.distanceTo(K.pos);
+    if(dist>0.5)rWalk(tp.clone().addScaledVector(to.clone().normalize(),-0.38).setY(0),kd<0.8?1.2:2.4,dt);
+    else if(!TOY.air&&R.cool<0){R.ph='bat';R.phT=0;const a2=Math.atan2(to.x,to.z)+(Math.random()-.5)*1.4,sp=2+Math.random()*1.4;TOY.vel.set(Math.sin(a2)*sp,0,Math.cos(a2)*sp);catChat(RINI_V,0.5);}
+    else rTurn(Math.atan2(to.x,to.z),dt);
+  }else if(TOY.kind==='mouse'){
+    if(R.ph==='crouch'){R.crouch=1;rTurn(Math.atan2(to.x,to.z),dt);if(R.phT>0.55){const aim=tp.clone();aim.y=0;inPlay(aim,0.2);R.ph='toy';R.cool=2.5;rJump(aim,0.45,0.42,null);}return;}
+    if(dist>1.0||R.cool>0)rWalk(tp,R.cool>0?1.0:2.2,dt);else{R.ph='crouch';R.phT=0;}
+  }else{ // box: she waits beside it and peeks when he hides
+    const spot=inPlay(BOXP.clone().add(new THREE.Vector3(-0.85,0,0.35)),0.3);spot.y=0;
+    if(rWalk(spot,1.8,dt)<0.05){R.look=K.ph==='inbox'?BOXP:K.pos;R.paw=K.ph==='inbox'&&Math.sin(tAll*2.2)>0.9?0.6:0;}}}
+// ---------------- collisions: cats never go inside each other, Pushpita or the box ----------------
+// each cat = two circles on the floor (head end, rear end) along its facing
+const CR=0.23, HER_R=0.5, BOX_R=0.42;
+function catCircles(S,sc){const f=new THREE.Vector3(Math.sin(S.yaw),0,Math.cos(S.yaw));return [S.pos.clone().addScaledVector(f,0.26*sc).setY(0),S.pos.clone().addScaledVector(f,-0.22*sc).setY(0)];}
+const kGround=()=>['play','walk','floor'].includes(K.mode)&&K.pos.y<0.06&&K.ph!=='inbox';
+const rGround=()=>(R.mode==='date'||R.mode==='leave')&&!R.jump&&R.pos.y<0.06;
+// push cat S out of a circle (c, r)
+function pushOut(S,sc,c,r){for(let k=0;k<2;k++){const p=catCircles(S,sc)[k];const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=r+CR*sc;
+  if(d<m){if(d<1e-4){S.pos.x+=m;continue;}S.pos.x+=dx/d*(m-d);S.pos.z+=dz/d*(m-d);}}}
+// closest points of floor segments p1-q1 and p2-q2
+function segClosest(p1,q1,p2,q2){const d1x=q1.x-p1.x,d1z=q1.z-p1.z,d2x=q2.x-p2.x,d2z=q2.z-p2.z,rx=p1.x-p2.x,rz=p1.z-p2.z;
+  const a=d1x*d1x+d1z*d1z,e=d2x*d2x+d2z*d2z,f=d2x*rx+d2z*rz,c=d1x*rx+d1z*rz,b=d1x*d2x+d1z*d2z,den=a*e-b*b;
+  let s1=den>1e-8?clamp((b*f-c*e)/den,0,1):0,t=(b*s1+f)/e;
+  if(t<0){t=0;s1=clamp(-c/a,0,1);}else if(t>1){t=1;s1=clamp((b-c)/a,0,1);}
+  // crossing segments: no gap at all
+  return [new THREE.Vector3(p1.x+d1x*s1,0,p1.z+d1z*s1),new THREE.Vector3(p2.x+d2x*t,0,p2.z+d2z*t)];}
+function solveCollisions(){
+  for(let it=0;it<10;it++){
+    const kg=kGround(),rg=rGround();
+    if(kg&&rg){const close=DATE.act==='cuddle'&&K.ph==='sit'&&R.ph==='sit'; // cuddling: they may touch
+      // cats are capsules (head end to rear end): push apart along the closest points of the two segments
+      const A=catCircles(K,1),B=catCircles(R,0.94),m=close?0.3:CR*1.94,[c1,c2]=segClosest(A[0],A[1],B[0],B[1]);
+      let dx=c1.x-c2.x,dz=c1.z-c2.z,d=Math.hypot(dx,dz);
+      if(d<m){const h=(m-d)/2+0.002;if(d<0.02){dx=K.pos.x-R.pos.x;dz=K.pos.z-R.pos.z;const L=Math.hypot(dx,dz);if(L<1e-3){dx=1;dz=0;}else{dx/=L;dz/=L;}}else{dx/=d;dz/=d;}
+        K.pos.x+=dx*h;K.pos.z+=dz*h;R.pos.x-=dx*h;R.pos.z-=dz*h;}}
+    if(!H.air||H.pos.y<0.8){if(kg&&K.mode!=='walk')pushOut(K,1,H.pos,HER_R);if(rg)pushOut(R,0.94,H.pos,HER_R);}
+    if(TOY.kind==='box'){if(kg&&!['jumpin','out'].includes(K.ph))pushOut(K,1,BOXP,BOX_R);if(rg)pushOut(R,0.94,BOXP,BOX_R);}}
+  C.root.position.copy(K.pos);if(RC.root.visible)RC.root.position.copy(R.pos);}
+function riniTick(dt){
+  R.moving=false;R.paw=0;R.crouch=0;R.moodT-=dt;R.purr-=dt;if(R.moodT<=0)R.mood='normal';R.look=null;
+  if(R.jump){const j=R.jump;j.t+=dt/j.dur;const t=Math.min(1,j.t);
+    R.pos.lerpVectors(j.from,j.to,t);R.pos.y+=Math.sin(t*Math.PI)*j.h;R.q.copy(j.q0).slerp(j.q1,Math.min(1,t*1.6));
+    if(t>=1){R.pos.copy(j.to);R.q.copy(j.q1);R.yaw=j.yaw;R.jump=null;if(j.then)j.then();}}
+  else if(R.mode==='enter'&&R.ph==='sill'){R.phT+=dt;R.look=K.pos;
+    if(R.phT>1.1){R.ph='down';const land=inPlay(new THREE.Vector3(WIN.position.x+1.4,0,PLAY.z0+0.3),0.3);land.y=0;
+      rJump(land,0.55,0.65,()=>{R.mode='date';DATE.act='';});
+      if(K.mode==='held')chiniJoin();
+      react('love',2.6);say(rnd(['Chini, look! Rini is here 💕','Aww, Chini has a girlfriend! 🥰','Rini came to see you, Chini 💕']),'love',2.6);sfx.love();}}
+  else if(R.mode==='date'){
+    const chiniIn=K.mode==='play'&&!K.rescue;
+    // Chini was taken away (tossed, etc.): once she is calm again he jumps down to Rini
+    if(K.mode==='held'&&H.anger<0.25&&!H.air&&!drag&&!H.read){DATE.backT+=dt;if(DATE.backT>2.5){DATE.backT=0;chiniJoin();}}else DATE.backT=0;
+    if(!chiniIn){R.look=K.pos;DATE.act='';}
+    else{DATE.actT+=dt;if(!DATE.act||DATE.actT>DATE.dur&&canSwitch()){DATE.kiss=false;DATE.purred=false;nextAct();}
+      if(DATE.act==='toy'&&!TOY.kind){DATE.act='';}
+      if(DATE.act)dateRini(dt);}}
+  else if(R.mode==='leave'){R.look=K.pos;
+    if(R.ph==='walk'){const goal=inPlay(new THREE.Vector3(WIN.position.x+0.55,0,PLAY.z0+0.1),0.2);goal.y=0;
+      if(rWalk(goal,2.0,dt,true)<0.06){R.ph='bye';R.phT=0;}}
+    else if(R.ph==='bye'){R.phT+=dt;rTurn(yawTo(R.pos,K.pos),dt,6);
+      if(R.phT>0.9){R.ph='up';sfx.meow(RINI_V,0.6);rJump(sillAt(FLOOR_Z0+0.32),0.6,0.6,()=>{R.ph='sill';R.phT=0;});}}
+    else if(R.ph==='sill'){R.phT+=dt;rTurn(Math.PI,dt,6);
+      if(R.phT>0.6){R.ph='out';rJump(sillAt(FLOOR_Z0-0.6),0.3,0.45,()=>{R.mode='off';RC.root.visible=false;chiniHome();});}}}
+  if(RC.root.visible)animCat(RC,R,dt);}
 
 // ---------------- reading: tap the bookshelf ----------------
 // light, a little funny facts she "just read"
@@ -868,6 +1375,11 @@ function fitShelf(){camera.updateMatrixWorld();const z=SHELF.position.z+0.35,ny=
   rc.setFromCamera(new THREE.Vector2(0.97,ny),camera);const o=new THREE.Vector3();
   if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),o))SHELF.position.x=Math.min(3.7,o.x-0.95);}
 addEventListener('resize',fitShelf);fitShelf();
+// the window moves in on narrow screens too, so Rini's way in stays visible
+function fitWin(){camera.updateMatrixWorld();const z=WIN.position.z+0.1,ny=new THREE.Vector3(0,3.6,z).project(camera).y,rc=new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2(-0.97,ny),camera);const o=new THREE.Vector3();
+  if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),o))WIN.position.x=Math.max(-3.4,o.x+1.45);}
+addEventListener('resize',fitWin);fitWin();
 
 // idle jokes: small medical humour, [setup, punchline]
 const JOKES=[
@@ -893,18 +1405,20 @@ function jokeTick(dt){
     if(H.joke.t<=0){const j=H.joke.j;H.joke=null;
       if(H.anger<0.25&&!H.air){react('laugh',2.2);H.laugh=1.8;say(j[1],'joke',4.2);sfx.giggle();}}
     return;}
-  if(!H.read&&H.idle>H.jokeAt&&H.anger<0.06&&!H.air&&!H.hug&&!drag&&sayT<=0&&(K.mode==='held'||free())){
+  if(!H.read&&!DATE.on&&H.idle>H.jokeAt&&H.anger<0.06&&!H.air&&!H.hug&&!drag&&sayT<=0&&(K.mode==='held'||free())){
     const j=nextJoke();H.joke={j,t:5.5};react('happy',3.2);say(j[0],'joke',3.6);
     H.idle=0;H.jokeAt=25+Math.random()*20;}}
 
 // ---------------- input: tap / flick / tail pull / stroke ----------------
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-const herMeshes=[],catMeshes=[];P.root.traverse(m=>m.isMesh&&herMeshes.push(m));C.root.traverse(m=>m.isMesh&&!m.userData.noPick&&catMeshes.push(m));
+const herMeshes=[],catMeshes=[],riniMeshes=[];P.root.traverse(m=>m.isMesh&&herMeshes.push(m));C.root.traverse(m=>m.isMesh&&!m.userData.noPick&&catMeshes.push(m));RC.root.traverse(m=>m.isMesh&&!m.userData.noPick&&riniMeshes.push(m));
 function pick(x,y){
   // tail first (thin, so check on screen with some slack)
   for(const t of C.tail){const p=t.getWorldPosition(V()).project(camera);const sx=(p.x+1)/2*innerWidth,sy=(1-p.y)/2*innerHeight;if(Math.hypot(sx-x,sy-y)<26)return 'tail';}
   ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
   const hc=ray.intersectObjects(catMeshes,false)[0],hh=ray.intersectObjects(herMeshes,false)[0];
+  const hr=RC.root.visible?ray.intersectObjects(riniMeshes,false)[0]:null;
+  if(hr&&(!hc||hr.distance<hc.distance)&&(!hh||hr.distance<hh.distance+0.15))return 'rini';
   if(hc&&(!hh||hc.distance<hh.distance+0.15))return 'cat';
   if(hh)return 'her';
   if(ray.intersectObject(SHELF,true)[0])return 'shelf';
@@ -928,6 +1442,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const l=drag.pts[drag.pts.
 function endDrag(e){if(!drag)return;const g=drag;drag=null;
   if(g.hug){H.hug=false;react('shy',2);say(rnd(['Hehe… 🙈','That was nice… 💕']),'love');return;}
   if(g.who==='shelf'){if(g.path<14)readBook();return;}
+  if(g.who==='rini'){teaseRini();return;}
   if(g.who==='tail'){K.pull=null;if(g.pulled){catMood('hiss',1.4);sfx.hiss();}else teaseCat();return;}
   const now=performance.now();let a=g.pts[0];for(const p of g.pts)if(now-p[2]<110){a=p;break;}
   const dt=Math.max(0.016,(now-a[2])/1000),vx=(e.clientX-a[0])/dt,vy=(e.clientY-a[1])/dt,sp=Math.hypot(vx,vy);
@@ -940,7 +1455,7 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=
 
 // ---------------- buttons ----------------
 const show=id=>{for(const o of['oHelp','oAbout','oToys'])$(o).classList.toggle('hidden',o!==id);};
-$('bHelp').onclick=()=>show('oHelp');$('bToys').onclick=()=>show('oToys');
+$('bHelp').onclick=()=>show('oHelp');$('bToys').onclick=()=>show('oToys');$('bRini').onclick=callRini;
 document.querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>giveToy(b.dataset.toy));$('bAbout').onclick=()=>show('oAbout');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(null));
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'🔇':'🔊';};
@@ -952,6 +1467,28 @@ const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=V(),_v2=V(),_e=new
 const lerp=(a,b,k)=>a+(b-a)*k;
 const cNeck=new THREE.Color(NECKC),cSkin=new THREE.Color(SKINC),cRed=new THREE.Color('#f07c72');
 let tAll=0;
+// ---- where she looks: you (null), the cats on a date glance, or Chini now and then while he plays ----
+function peekTick(dt){H.peek=(H.peek||0)-dt;
+  const away=free()||DATE.on&&R.mode==='date';
+  if(!away||H.air||H.hug||H.read){H.peek=0;H.peekT=3;return;}
+  H.peekT=(H.peekT==null?4:H.peekT)-dt;
+  if(H.peekT<0&&H.glance<=0&&sayT<=0){H.peekT=5+Math.random()*5;H.peek=1.8+Math.random()*1.4;}}
+function gazeTarget(){if(H.air||H.hug)return null;
+  if(H.glance>0&&RC.root.visible)return coupleMid();
+  if(H.peek>0)return RC.root.visible&&DATE.on?coupleMid():K.pos.clone().setY(Math.max(K.pos.y,0)+0.3);
+  return null;}
+const TURN_KIND={normal:'normal',sweet:'normal',blink:'normal',read:'normal',happy:'smile',love:'smile',laugh:'smile',kiss:'smile',shy:'smile'};
+const YS=[-55,-30,0,30,55], sstep=(x,a,b)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);}; // works with a>b too
+function turnFace(dt,f){const kind=TURN_KIND[f];let tgt=kind?gazeTarget():null,ty=0,td=0;
+  const hw=P.body.localToWorld(P.head.position.clone());
+  if(tgt){const fw=camera.position.clone().sub(hw).normalize(),d=tgt.clone().sub(hw).normalize(),rt=_v.setFromMatrixColumn(camera.matrixWorld,0);
+    ty=Math.max(-55,Math.min(55,Math.atan2(d.dot(rt),d.dot(fw))*57.3));td=Math.min(1,Math.max(0,(Math.asin(fw.y)-Math.asin(d.y))/0.45));}
+  if(f==='read')td=Math.max(td,H.look||0);
+  const k=Math.min(1,dt*5),ky=Math.min(1,dt*2.6);H.yaw=lerp(H.yaw||0,ty,ky);H.dn=lerp(H.dn||0,td,ky);H.ga=lerp(H.ga||0,tgt?1:0,k);
+  // the 3D head turns for real; the painted face follows the expression; irises lead the turn
+  P.hd.set(H.yaw,H.dn);const fu=P.faceMat.uniforms;fu.map.value=FACES3[f];fu.irisOn.value=IRIS_ON[f]?1:0;
+  // all 3D: no drawing blended over the head (owner 2026-12-12)
+  return null;}
 function pickFace(){
   const a=H.anger;
   if(H.air)return 'ouch';
@@ -993,22 +1530,22 @@ function solveArm(arm){
   arm.sh.quaternion.setFromRotationMatrix(_ikM.makeBasis(X,Y,Z));
   arm.el.quaternion.setFromUnitVectors(_down,Fw.applyQuaternion(_ikQ.copy(arm.sh.quaternion).invert()));}
 function catTargetAnchor(){return K.pose==='hands'?P.aHands:P.aShoulder;}
-function tailPoints(dt){
-  const N=C.tail.length,B=C.tailBase;
-  C.root.updateMatrixWorld();
-  if(K.pull&&K.pull.tip){
-    const T=C.root.worldToLocal(K.pull.tip.clone()),d=T.clone().sub(B);const L=d.length();if(L>1.9)T.copy(B).addScaledVector(d,1.9/L);
+function tailPoints(dt,Cc=C,S=K){
+  const N=Cc.tail.length,B=Cc.tailBase;
+  Cc.root.updateMatrixWorld();
+  if(S.pull&&S.pull.tip){
+    const T=Cc.root.worldToLocal(S.pull.tip.clone()),d=T.clone().sub(B);const L=d.length();if(L>1.9)T.copy(B).addScaledVector(d,1.9/L);
     const ctrl=B.clone().add(new THREE.Vector3(0,0,-0.3));
-    for(let i=0;i<N;i++){const t=(i+1)/N,u=1-t;C.tail[i].position.set(u*u*B.x+2*u*t*ctrl.x+t*t*T.x,u*u*B.y+2*u*t*ctrl.y+t*t*T.y,u*u*B.z+2*u*t*ctrl.z+t*t*T.z);}
+    for(let i=0;i<N;i++){const t=(i+1)/N,u=1-t;Cc.tail[i].position.set(u*u*B.x+2*u*t*ctrl.x+t*t*T.x,u*u*B.y+2*u*t*ctrl.y+t*t*T.y,u*u*B.z+2*u*t*ctrl.z+t*t*T.z);}
     return;}
   // world up seen from the cat: held cats let the tail hang, sitting cats hold it up
-  _q.copy(C.root.getWorldQuaternion(_q2)).invert();const up=new THREE.Vector3(0,1,0).applyQuaternion(_q),back=new THREE.Vector3(0,0,-1),side=new THREE.Vector3(1,0,0);
-  const hang=K.mode==='held'&&K.pose==='hands', mad=K.mood==='hiss'||K.mood==='annoyed'||K.mood==='scared';
+  _q.copy(Cc.root.getWorldQuaternion(_q2)).invert();const up=new THREE.Vector3(0,1,0).applyQuaternion(_q),back=new THREE.Vector3(0,0,-1),side=new THREE.Vector3(1,0,0);
+  const hang=S.mode==='held'&&S.pose==='hands', mad=S.mood==='hiss'||S.mood==='annoyed'||S.mood==='scared';
   const sw=Math.sin(tAll*(mad?9:2.2))*(mad?0.35:0.22);
   for(let i=0;i<N;i++){const t=(i+1)/N;const p=B.clone();
     if(hang){p.addScaledVector(back,0.12*t).addScaledVector(up,-0.85*t).addScaledVector(side,sw*t*t+0.15*t*t);}
     else{p.addScaledVector(back,0.2*t+0.05).addScaledVector(up,(mad?1.0:0.78)*t).addScaledVector(side,sw*t*t).addScaledVector(back,-0.35*t*t*t);}
-    C.tail[i].position.lerp(p,Math.min(1,dt*14));}
+    Cc.tail[i].position.lerp(p,Math.min(1,dt*14));}
 }
 function update(dt){
   tAll+=dt;
@@ -1022,7 +1559,7 @@ function update(dt){
   // blink
   H.blinkT-=dt;if(H.blinkT<0){H.blinking=0.13;H.blinkT=2.5+Math.random()*3;}H.blinking-=dt;
   // face
-  const f=pickFace();if(P.faceMat.map!==FACES[f]){P.faceMat.map=FACES[f];}
+  const f=pickFace();
   // her body: thrown or standing
   if(H.air){H.vel.y-=G*dt;H.pos.addScaledVector(H.vel,dt);H.spin=Math.sin(tAll*9)*0.3;
     if(H.pos.x<-2.3){H.pos.x=-2.3;H.vel.x=Math.abs(H.vel.x)*0.5;} if(H.pos.x>2.3){H.pos.x=2.3;H.vel.x=-Math.abs(H.vel.x)*0.5;}
@@ -1044,16 +1581,23 @@ function update(dt){
     if(H.hug){react('love',0.3);H.hugH-=dt;if(H.hugH<0){H.hugH=0.55;puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,0.6,0.6)),1);}}
     if(H.kiss>0&&H.kiss<0.7&&!H.kissPuffed){H.kissPuffed=true;puffHearts(P.arms[1].hand.getWorldPosition(V()),3);}
     H.sweetT-=dt;
-    if(H.sweetT<0&&!H.hug&&!H.read){H.sweetT=7+Math.random()*5;const first=H.sweetFirst;H.sweetFirst=false;
+    if(DATE.on&&R.mode==='date'){ // she glances at the two cats, smiles, then says something romantic to you
+      if(H.glance>0){H.glance-=dt;if(H.glance<=0){react(rnd(['sweet','love','shy']),2.6);say(rnd(DATE_LINES),'love joke',3);sfx.love();puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),2);}}
+      else if(H.sweetT<0&&!H.hug&&!H.read&&H.anger<0.25){H.sweetT=8+Math.random()*6;if(sayT<=0&&H.exprT<=0){H.glance=2.2;}}}
+    else if(H.sweetT<0&&!H.hug&&!H.read){H.sweetT=7+Math.random()*5;const first=H.sweetFirst;H.sweetFirst=false;
       if(first||sayT<=0&&H.exprT<=0){react(rnd(['shy','sweet','love']),2.2);
         say(rnd(first?['Finally, some time with you… 🙈',"Chini is busy… so it's just us 💕"]:["Now it's just us… 🙈",'Hi… 💕',"You're still here? 😳💕",'I like this… 🙈']),'love',2.4);
         sfx.love();puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),2);}}
-  }else H.hug=false;
+  }else{H.hug=false;H.glance=0;}
+  H.gz=lerp(H.gz,H.glance>0?1:0,Math.min(1,dt*4));
+  peekTick(dt);
   // arms
   const at=armTargets(),ak=Math.min(1,dt*9);for(let i=0;i<2;i++){const a=P.arms[i];a.T.lerp(_v.set(...at[i][0]),ak);a.Pl.lerp(_v2.set(...at[i][1]),ak);solveArm(a);}
   // head: keep the drawing facing the camera, small sway / laugh / no-no shake
   P.body.updateWorldMatrix(true,false);
-  const toCam=P.body.worldToLocal(camera.position.clone()).sub(P.head.position).normalize();toCam.y-=(H.look||0)*0.5;toCam.normalize();
+  const toCam=P.body.worldToLocal(camera.position.clone()).sub(P.head.position).normalize();toCam.normalize();
+  const tgt=turnFace(dt,f);
+  if(tgt){const toT=P.body.worldToLocal(tgt).sub(P.head.position).normalize();toCam.lerp(toT,0.07*H.ga).normalize();}
   P.head.quaternion.setFromUnitVectors(P.faceDir,toCam);
   let tilt=Math.sin(tAll*1.3)*0.03;if(H.laugh>0)tilt+=Math.sin(tAll*20)*0.05;if(H.exprT>0&&H.expr==='shy')tilt+=0.12;if(H.exprT>0&&H.expr==='love')tilt+=Math.sin(tAll*3)*0.08;
   P.head.quaternion.multiply(_q.setFromAxisAngle(P.faceDir,tilt));
@@ -1069,12 +1613,12 @@ function update(dt){
   $('vig').style.opacity=(glow*glow*0.55*pulse).toFixed(3);
   // hearts
   for(const h of hearts){h.t+=dt;if(h.t<1.4){h.s.position.copy(h.p).add(new THREE.Vector3(Math.sin(h.t*5)*0.1,h.t*1.2,0));h.s.material.opacity=1-h.t/1.4;}else h.s.material.opacity=0;}
-  readTick(dt);jokeTick(dt);updateToy(dt);updateCat(dt);
+  readTick(dt);jokeTick(dt);updateToy(dt);updateCat(dt);riniTick(dt);solveCollisions();
   // speech bubble above her head
   const top=hw.clone().add(new THREE.Vector3(0,1.75,0)).project(camera);sayEl.style.left=((top.x+1)/2*innerWidth)+'px';sayEl.style.top=((1-top.y)/2*innerHeight)+'px';
 }
 function updateCat(dt){
-  P.root.updateMatrixWorld(true);K.moving=false;K.paw=0;K.crouch=0;
+  P.root.updateMatrixWorld(true);K.moving=false;K.paw=0;K.crouch=0;K.look=null;if(K.mode!=='play')K.lean=0,K.shut=false;
   const anc=catTargetAnchor();
   if(K.mode==='held'){
     anc.getWorldPosition(K.pos);anc.getWorldQuaternion(K.q);
@@ -1111,27 +1655,32 @@ function updateCat(dt){
     if(L<0.12||H.air&&L<0.5){startHop('hands','return');}
     else{const s=Math.min(L,dt*2.6);K.pos.addScaledVector(d.normalize(),s);K.yaw=Math.atan2(d.x,d.z);K.q.setFromAxisAngle(new THREE.Vector3(0,1,0),K.yaw);K.walkT+=dt*14;}
   }
-  C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);
-  // body bits
-  const wk=K.mode==='walk'||K.moving;C.paws.forEach((p,i)=>{p.position.y=0.07+(wk?Math.max(0,Math.sin(K.walkT+(i%2?Math.PI:0)+(i>1?Math.PI:0)))*0.08:0)+(i===3?K.paw*0.16:0);});
-  const breathe=1+Math.sin(tAll*3)*0.02+(K.purr>0?Math.sin(tAll*40)*0.012:0);C.body.scale.set(1,breathe*(K.crouch?0.82:1),1);
-  let shake=0;if(K.shake>0){K.shake-=dt;shake=Math.sin(tAll*60)*0.04;}
-  C.body.position.x=shake;
-  const m=K.mood, angry=m==='hiss'||m==='annoyed'||m==='scared';
+  animCat(C,K,dt);
+}
+// pose a cat model from its state S (Chini: K, Rini: R): legs, breathing, mood, ears, eyes, head look, lean, tail
+function animCat(Cc,S,dt){
+  Cc.root.position.copy(S.pos);Cc.root.quaternion.copy(S.q);
+  const wk=S.mode==='walk'||S.moving;Cc.paws.forEach((p,i)=>{p.position.y=0.07+(wk?Math.max(0,Math.sin(S.walkT+(i%2?Math.PI:0)+(i>1?Math.PI:0)))*0.08:0)+(i===3?S.paw*0.16:0);});
+  const breathe=1+Math.sin(tAll*3+S.blinkOff)*0.02+(S.purr>0?Math.sin(tAll*40)*0.012:0);Cc.body.scale.set(1,breathe*(S.crouch?0.82:1),1);
+  let shake=0;if(S.shake>0){S.shake-=dt;shake=Math.sin(tAll*60)*0.04;}
+  Cc.body.position.x=shake;
+  const m=S.mood, angry=m==='hiss'||m==='annoyed'||m==='scared';
   // puffed up when hissing
-  const puff=m==='hiss'||m==='scared'?1.12:1;C.body.scale.x=puff;C.body.scale.z=puff;
-  for(const [i,e] of C.ears.entries()){const sd=i?1:-1;e.rotation.x=lerp(e.rotation.x,angry?-1.0:0,Math.min(1,dt*12));e.rotation.z=lerp(e.rotation.z,angry?-sd*1.0:-sd*0.32,Math.min(1,dt*12));}
-  const closed=m==='purr';C.eyesO.visible=!closed;C.eyesC.visible=closed;
-  const squint=angry?(m==='scared'?1.25:0.45):1, catBlink=Math.sin(tAll*0.9)>0.995?0.1:1;C.eyeL.forEach(e=>e.scale.set(1,squint*catBlink,1));
-  C.mouthO.visible=m==='hiss'||m==='scared';C.mouthC.visible=!C.mouthO.visible;
-  // head looks at the camera when held, at her when on the floor
+  const puff=m==='hiss'||m==='scared'?1.12:1;Cc.body.scale.x=puff;Cc.body.scale.z=puff;
+  for(const [i,e] of Cc.ears.entries()){const sd=i?1:-1;e.rotation.x=lerp(e.rotation.x,angry?-1.0:0,Math.min(1,dt*12));e.rotation.z=lerp(e.rotation.z,angry?-sd*1.0:-sd*0.32,Math.min(1,dt*12));}
+  const closed=m==='purr'||S.shut;Cc.eyesO.visible=!closed;Cc.eyesC.visible=closed;
+  const squint=angry?(m==='scared'?1.25:0.45):1, catBlink=Math.sin(tAll*0.9+S.blinkOff)>0.995?0.1:1;Cc.eyeL.forEach(e=>e.scale.set(1,squint*catBlink,1));
+  Cc.mouthO.visible=m==='hiss'||m==='scared';Cc.mouthC.visible=!Cc.mouthO.visible;
+  // head: at the camera when held, else at what the cat is watching (toy, the other cat)
   let hy=0,hx=0;
-  if(K.mode==='held'&&K.pose==='hands'){hy=-1.05;hx=-0.15;} else if(K.mode==='held'){hy=-0.15;hx=0.1;}
-  if(K.mode==='play'&&K.ph!=='inbox'&&TOY.kind){let a=Math.atan2(TOY.pos.x-K.pos.x,TOY.pos.z-K.pos.z)-K.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));hy=clamp(a,-1,1);hx=K.crouch?0.25:0.1;}
-  if(K.purr>0)hx+=Math.sin(tAll*2)*0.12;
-  C.head.rotation.y=lerp(C.head.rotation.y,hy,Math.min(1,dt*6));C.head.rotation.x=lerp(C.head.rotation.x,hx,Math.min(1,dt*6));
-  C.head.rotation.z=angry?Math.sin(tAll*20)*0.05:Math.sin(tAll*1.1)*0.06;
-  tailPoints(dt);C.updateTail();
+  if(S.mode==='held'&&S.pose==='hands'){hy=-1.05;hx=-0.15;} else if(S.mode==='held'){hy=-0.15;hx=0.1;}
+  if(S.look){let a=Math.atan2(S.look.x-S.pos.x,S.look.z-S.pos.z)-S.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));hy=clamp(a,-1,1);hx=S.crouch?0.25:0.1;}
+  if(S.purr>0)hx+=Math.sin(tAll*2)*0.12;
+  const ln=S.lean||0;if(ln)hy+=Math.sin(tAll*3.2)*0.12*Math.abs(ln); // cuddling: rubbing heads
+  Cc.head.rotation.y=lerp(Cc.head.rotation.y,hy,Math.min(1,dt*6));Cc.head.rotation.x=lerp(Cc.head.rotation.x,hx,Math.min(1,dt*6));
+  Cc.head.rotation.z=angry?Math.sin(tAll*20)*0.05:Math.sin(tAll*1.1+S.blinkOff)*0.06-ln*0.32;
+  Cc.body.rotation.z=lerp(Cc.body.rotation.z,-ln*0.13,Math.min(1,dt*5));
+  tailPoints(dt,Cc,S);Cc.updateTail();
 }
 function startHop(pose,why){K.pose=pose;K.mode='hop';K.mode2=why||'';K.hopT=0;K.hopFrom.copy(K.pos);K.hopQ.copy(K.q);if(!why)sfx.mrrp();}
 
@@ -1142,6 +1691,6 @@ for(let i=0;i<40;i++){C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);ta
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
 Promise.all(Object.values(FACES).map(t=>t.userData.ready)).then(()=>{$('loading').remove();requestAnimationFrame(frame);});
-window.__H={readBook,SHELF,giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
+window.__H={solveCollisions,kGround,rGround,catCircles,catVoice,RC,R,DATE,callRini,riniLeave,teaseRini,WIN:()=>WIN,scene,readBook,SHELF,giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera),FACESVG};
 </script>
 </body></html>
