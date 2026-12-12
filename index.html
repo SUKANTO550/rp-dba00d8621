@@ -813,10 +813,11 @@ function sculpt(g,fn){const p=g.attributes.position,n=p.count,col=new Float32Arr
     const q=Math.hypot(x,y,z)||1;for(const i of L)nm.setXYZ(i,x/q,y/q,z/q);}
   return g;}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-// looks: Chini = from his photo (pale golden-fawn, cream-white face/chest/paws, no stripes, big dark eyes with a thin
-// amber ring, dark tail tip); Rini = his girlfriend: sleek white, green almond eyes with kajal, lashes, pearl collar
+// looks: Chini = Pushpita's description (2026-12-12): white belly/chest/paws/muzzle, light silver top that darkens
+// toward a black-metallic silver, plus a partial dark marking on the back (not a full stripe); big dark eyes with a
+// thin amber ring, dark tail tip. Rini = his girlfriend: sleek white, green almond eyes with kajal, lashes, pearl collar
 const LOOKS={
-  chini:{o:'#d6b383',d:'#a8814f',c:'#f8f2e9',tip:'#4d463f',ear:'#cfa977',stripe:0,mark:0.45,creamBody:0.15,creamFace:1,earS:1.18,eye:'chini'},
+  chini:{o:'#d2d5db',d:'#2e3036',c:'#fbfbfa',tip:'#2a2b30',ear:'#bfc2c8',stripe:0,mark:0.45,back:0.85,topShade:0.35,creamBody:0.4,creamFace:1,earS:1.18,eye:'chini'},
   rini:{o:'#fbf8f6',d:'#e9dfda',c:'#ffffff',tip:null,ear:'#f7f1ee',stripe:0,mark:0,creamBody:0,creamFace:0,earS:1,eye:'rini'}};
 
 function makeCat(look){
@@ -831,7 +832,11 @@ function makeCat(look){
       const X=x*sx, Y=y*sy+0.37+0.06*Math.max(0,z)*(y>0?1:0.4), Z=z*0.48;
       const stripe=LK.stripe*smooth(0.35,0.75,Math.sin(z*12+Math.sin(x*5)*0.9))*smooth(-0.15,0.35,y);
       const cream=Math.max(smooth(-0.25+LK.creamBody,-0.6+LK.creamBody,y),smooth(0.55,0.85,z)*smooth(0.35+LK.creamBody,-0.1,y));
-      catPaint(c,stripe,cream);v.set(X,Y,Z);return 1;}),furMat(0,0.055,7));
+      let dk=stripe;
+      if(LK.topShade)dk=Math.max(dk,LK.topShade*smooth(0,0.9,y));                                                   // silver darkens toward the spine
+      if(LK.back){const sp=Math.exp(-(x*x)/0.2)*Math.exp(-((z+0.12+0.08*Math.sin(x*6))**2)/0.1)*smooth(0.3,0.75,y);    // partial marking mid-back
+        dk=Math.max(dk,LK.back*smooth(0.2,0.6,sp+0.1*Math.sin(z*9+x*4)));}
+      catPaint(c,dk,cream);v.set(X,Y,Z);return 1;}),furMat(0,0.055,7));
   addFur(torso,0.055,7);body.add(torso);
   // legs: short and soft, cream paws
   const paws=[];
