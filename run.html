@@ -106,7 +106,7 @@ canvas{display:block}
 </div></div>
 
 <script>
-const SKIN="#f6d2bd", HAIR="#1a1214", LINE="#1a1010";
+const SKIN="#f7cbac", HAIR="#1a1214", LINE="#1a1010";
 function mirror(d){ // mirror path x around 200
   return d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>(400-+x)+" "+y);
 }
@@ -144,7 +144,7 @@ function pushpita(shy,n){
   <path d="M 128 280 C 150 300 176 306 200 306 C 224 306 250 300 272 280" stroke="#3a2a2c" stroke-width="2" fill="none"/>
   <path d="M 200 48 C 116 48 82 118 86 200 C 88 240 100 262 112 272 L 288 272 C 300 262 312 240 314 200 C 318 118 284 48 200 48 Z" fill="${HAIR}"/>
   <!-- neck + body: maroon kurti, white coat -->
-  <path d="M 176 290 L 224 290 L 226 352 L 174 352 Z" fill="#eebfa6"/>
+  <path d="M 176 290 L 224 290 L 226 352 L 174 352 Z" fill="#f0bd9c"/>
   <path d="M 96 520 C 96 396 146 348 200 343 C 254 348 304 396 304 520 Z" fill="#7a2430"/>
   <path d="M 200 345 L 186 372 L 200 392 L 214 372 Z" fill="#d8a640"/>
   <path d="M 96 520 C 96 406 132 362 174 350 L 196 432 L 186 520 Z" fill="#fbfbfd" stroke="#d3d7df" stroke-width="2"/>
@@ -155,7 +155,7 @@ function pushpita(shy,n){
   <text x="252" y="495" font-size="9" text-anchor="middle" fill="#2c3e60">Dr. Pushpita</text>
   <!-- stethoscope -->
   <path d="M 170 352 C 172 326 228 326 230 352" stroke="#2f4f75" stroke-width="6" fill="none"/>
-  <path d="M 176 318 L 224 318 L 225 347 C 214 344 186 344 175 347 Z" fill="#eebfa6"/>
+  <path d="M 176 318 L 224 318 L 225 347 C 214 344 186 344 175 347 Z" fill="#f0bd9c"/>
   <path d="M 170 352 C 160 392 158 428 166 458" stroke="#3a5f8a" stroke-width="6" fill="none" stroke-linecap="round"/>
   <rect x="163" y="456" width="6" height="8" fill="#9aa3ae"/>
   <circle cx="166" cy="476" r="14" fill="#d5dae1" stroke="#7d8794" stroke-width="2.5"/>
@@ -270,7 +270,7 @@ for(let i=0;i<14;i++){const side=i%2?1:-1, d=new THREE.Group();
   d.position.set(side*(HALF-0.02),1.35,25-i*8.2);scene.add(d);doors.push(d);}
 
 // ---------------- Pushpita (simple 3D chibi) ----------------
-const {makePushpitaHead}=await import('./pushpita-head.js'); // her drawings and the 3D head, same as on the home screen
+const {makePushpitaHead}=await import('./pushpita-face.js'); // her drawings and the 3D head, same as on the home screen
 const HEADKIT=makePushpitaHead(THREE,{sun:[5,12,12]});
 const gradSkin=new THREE.DataTexture(new Uint8Array([170,200,225,244,255]),5,1,THREE.RedFormat);
 gradSkin.minFilter=gradSkin.magFilter=THREE.NearestFilter;gradSkin.needsUpdate=true;
@@ -278,7 +278,7 @@ const HEADY=3.3; // head centre height
 const PXK=1.74/190; // drawing units -> scene units
 function makePushpita(){
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
-  const SKIN='#f6d2bd', HAIR='#1a1214';
+  const SKIN='#f7cbac', HAIR='#1a1214';
   // legs
   const legs=[];
   for(const sd of[-1,1]){const hip=new THREE.Group();hip.position.set(sd*0.26,0.95,0);
@@ -305,7 +305,7 @@ function makePushpita(){
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.13),new THREE.MeshBasicMaterial({map:labelTex('Dr. Pushpita','#e9eef7','#2c3e60',256,80,'bold 34px sans-serif')}));
   tag.position.set(0.36,1.62,0.6);tag.rotation.y=0.55;body.add(tag);
   // neck: comes up out of the collar
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.21,0.6,18),new THREE.MeshToonMaterial({color:'#eebfa6',gradientMap:gradSkin}));neck.position.y=2.4;body.add(neck);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.21,0.6,18),new THREE.MeshToonMaterial({color:'#f0bd9c',gradientMap:gradSkin}));neck.position.y=2.4;body.add(neck);
   // stethoscope: tube goes behind the neck
   const path=new THREE.CatmullRomCurve3([[-0.3,1.22,0.69],[-0.33,1.7,0.63],[-0.38,2.08,0.44],[-0.41,2.27,0.04],[-0.27,2.33,-0.32],[0,2.34,-0.46],[0.27,2.33,-0.32],[0.41,2.27,0.04],[0.38,2.08,0.44],[0.31,1.84,0.62],[0.3,1.62,0.67]].map(a=>new THREE.Vector3(...a)));
   body.add(new THREE.Mesh(new THREE.TubeGeometry(path,64,0.045,8),M('#3a5f8a')));
@@ -369,7 +369,7 @@ function build(k){
   else if(k==='stretcher'){const bed=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.14,2.1),M('#f4f6f8'));bed.position.y=0.85;g.add(bed);
     const bl=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.16,1.4),M('#6fa8dc'));bl.position.set(0,0.98,-0.3);g.add(bl);
     const pil=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.14,0.4),M('#ffffff'));pil.position.set(0,0.98,0.75);g.add(pil);
-    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12),M('#eebfa6'));hd.position.set(0,1.18,0.65);g.add(hd);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12),M('#f0bd9c'));hd.position.set(0,1.18,0.65);g.add(hd);
     const bd=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.05,6,16),M('#ffffff'));bd.position.set(0,1.28,0.65);bd.rotation.x=Math.PI/2;g.add(bd);
     for(const x of[-0.42,0.42])for(const z of[-0.9,0.9]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.75,6),M('#8a939e'));l.position.set(x,0.42,z);g.add(l);
       const w=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),M('#333'));w.position.set(x,0.07,z);g.add(w);}

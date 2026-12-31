@@ -36,6 +36,42 @@ canvas{display:block}
 .toys{display:flex;gap:10px;justify-content:center;margin-top:10px}
 .toy{border:0;background:#fff0f5;border-radius:14px;font-size:34px;padding:10px 6px;width:94px;cursor:pointer;box-shadow:0 2px 0 #e3c4cb;font-family:inherit}
 .toy span{display:block;font-size:13px;font-weight:700;color:#7a2430;margin-top:4px}
+/* wish button, confetti, song player */
+#wish{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);z-index:5;border:3px solid #f3c64b;border-radius:999px;background:#c41e4a;color:#fff;font-weight:700;font-size:18px;line-height:1.2;font-family:inherit;padding:13px 24px;white-space:nowrap;cursor:pointer;box-shadow:0 5px 18px #7a243066;animation:nyBeat 1s ease-in-out infinite alternate}
+@keyframes nyBeat{to{transform:translateX(-50%) scale(1.07)}}
+#cfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#oSong{position:fixed;inset:0;background:#0d1434;z-index:10;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;color:#fff;font-weight:700}
+#oSong video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#oGift{position:fixed;inset:0;z-index:11;overflow:hidden}
+#songSound{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;height:44px;padding:0 16px;border:0;border-radius:22px;background:#ffffffd9;color:#7a2430;font-weight:700;font-size:16px;line-height:1;font-family:inherit;cursor:pointer}
+#bSong.new{animation:songNew .7s cubic-bezier(.2,1.8,.4,1) 3}@keyframes songNew{from{transform:scale(.2)}}
+#songMsg{position:relative;text-align:center;max-width:min(330px,86vw);padding:12px 18px;border-radius:16px;background:#0d1434d9;line-height:1.5;pointer-events:none}
+#songPlay{position:relative;width:92px;height:92px;border:0;border-radius:50%;background:#c41e4a;color:#fff;font-size:38px;cursor:pointer}
+#songX{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;height:44px;padding:0 16px;border:0;border-radius:22px;background:#ffffffd9;color:#7a2430;font-weight:700;font-size:16px;line-height:1;font-family:inherit;cursor:pointer}
+.songs{display:flex;flex-direction:column;gap:8px;margin-top:10px}.songs button{border:0;background:#fff0f5;border-radius:14px;color:#7a2430;font-weight:700;font-size:16px;line-height:1.3;font-family:inherit;padding:13px 12px;cursor:pointer;box-shadow:0 2px 0 #e3c4cb}
+@media (max-width:360px){.top h1{display:none}.top{justify-content:flex-end}}
+@media (prefers-reduced-motion:reduce){#wish,#bSong.new{animation:none}}
+/* New Year celebration: shown at every opening, stays until it is closed */
+#oNY{background:#2a1846c9;z-index:8;overflow:hidden}
+#nyFx{position:absolute;inset:0;width:100%;height:100%}
+#oNY .card{position:relative;max-width:350px;max-height:calc(100% - 20px);overflow:hidden;padding:20px 20px 22px;border:3px solid #f3c64b;animation:nyIn .7s cubic-bezier(.2,1.5,.4,1) both}
+#nyYear{font:800 66px/1 Georgia,serif;letter-spacing:2px;color:#c98a12;margin:2px 0 6px;animation:nyGlow 1.8s ease-in-out infinite alternate}
+#nyTxt{margin:0;font-size:30px;line-height:1.2;color:#c41e4a}
+#nyTxt b{display:inline-block;white-space:nowrap}
+#nyTxt i{display:inline-block;font-style:normal;animation:nyPop .5s cubic-bezier(.2,1.8,.4,1) both,nyWave 2.4s ease-in-out infinite;animation-delay:calc(.35s + var(--i)*.05s),calc(1.8s + var(--i)*.08s)}
+#nyTxt .her{font-size:38px;color:#7a2430}
+.nyEm{font-size:28px;line-height:1.2}.nyEm span{display:inline-block;margin:0 7px;animation:nyRock 1.1s ease-in-out infinite alternate}.nyEm span:nth-child(2){animation-delay:-.5s}
+#nyGo{background:#c41e4a;color:#fff;box-shadow:0 3px 0 #8a1233;font-size:17px;padding:11px 26px;margin-top:14px}
+#nyX{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:50%;background:#fff0f5;color:#7a2430;font-weight:700;font-size:20px;line-height:1;font-family:inherit;cursor:pointer;z-index:1}
+#nyGo:focus-visible,#nyX:focus-visible{outline:3px solid #f3c64b;outline-offset:2px}
+@keyframes nyIn{from{transform:scale(.3) rotate(-7deg);opacity:0}}
+@keyframes nyPop{from{transform:translateY(22px) scale(.2);opacity:0}}
+@keyframes nyWave{0%,30%,100%{transform:none}12%{transform:translateY(-6px)}}
+@keyframes nyRock{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.12)}}
+@keyframes nyGlow{from{text-shadow:0 0 0 #ffd95e00}to{text-shadow:0 0 18px #ffd95e}}
+@media (max-width:340px){#nyTxt{font-size:25px}#nyTxt .her{font-size:32px}}
+@media (max-height:400px){#oNY .card{padding:10px 20px 14px;max-width:420px}#nyYear{font-size:46px;margin:0 0 2px}#nyTxt{font-size:26px}#nyTxt .her{font-size:32px}#nyGo{margin-top:8px}.nyEm{font-size:20px}}
+@media (prefers-reduced-motion:reduce){#oNY *{animation:none!important}}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#7a2430;background:#ffe4ea;z-index:9}
 </style></head>
 <body>
@@ -43,9 +79,11 @@ canvas{display:block}
 <div id="vig"></div>
 <div class="top">
   <h1>Pushpita &amp; Chini</h1>
-  <div><a class="ibtn run" href="run.html" id="bRun">🏃<span>&nbsp;Run</span></a><button class="ibtn" id="bToys" title="Toy basket">🧺</button><button class="ibtn" id="bRini" title="Call Rini">💕</button><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
+  <div><a class="ibtn run" href="run.html" id="bRun">🏃<span>&nbsp;Run</span></a><button class="ibtn" id="bToys" title="Toy basket">🧺</button><button class="ibtn" id="bRini" title="Call Rini">💕</button><button class="ibtn hidden" id="bSong" title="Songs">🎵</button><button class="ibtn" id="bHelp">?</button><button class="ibtn" id="bAbout">i</button><button class="ibtn" id="bMute">🔊</button></div>
 </div>
 <div id="say"></div>
+<canvas id="cfx" class="hidden"></canvas>
+<button id="wish" class="hidden">Happy New Year, Pushpita! 🎉</button>
 
 <div class="overlay hidden" id="oHelp"><div class="card">
   <h2>Pushpita &amp; Chini</h2>
@@ -60,6 +98,7 @@ canvas{display:block}
   <p>💕 <b>Call Rini</b>: Chini's girlfriend comes in through the window. Tap 💕 again to send her home</p>
   <p>📚 <b>Tap the bookshelf</b>: she reads and tells you a fun fact</p>
   <p>🤗 <b>Hold Pushpita</b> (while Chini plays): a hug</p>
+  <p id="helpSong" class="hidden">🎵 <b>Songs</b>: play a song video</p>
   <p style="color:#c41e4a;font-weight:700">Careful. Chini is her baby.</p>
   <button class="btn" data-close>OK</button>
 </div></div>
@@ -68,6 +107,12 @@ canvas{display:block}
   <h2>Toy basket 🧺</h2>
   <p>Give Chini a toy. He jumps down to play… and Pushpita is free 💕</p>
   <div class="toys"><button class="toy" data-toy="ball">🧶<span>Yarn ball</span></button><button class="toy" data-toy="mouse">🐭<span>Wind-up mouse</span></button><button class="toy" data-toy="box">📦<span>Box</span></button></div>
+  <button class="btn" data-close>Back</button>
+</div></div>
+
+<div class="overlay hidden" id="oSongs"><div class="card">
+  <h2>Songs 🎵</h2>
+  <div class="songs" id="songList"></div>
   <button class="btn" data-close>Back</button>
 </div></div>
 
@@ -80,6 +125,17 @@ canvas{display:block}
   <p>© 2026 FreeTility</p>
   <button class="btn" data-close>Back</button>
 </div></div>
+
+<div class="overlay hidden" id="oNY" role="dialog" aria-modal="true" aria-labelledby="nyTxt"><canvas id="nyFx"></canvas><div class="card">
+  <button id="nyX" aria-label="Close">✕</button>
+  <div class="nyEm" aria-hidden="true"><span>🎉</span><span>🎆</span><span>🎊</span></div>
+  <div id="nyYear"></div>
+  <h2 id="nyTxt" aria-label="Happy New Year, Pushpita!"></h2>
+  <button class="btn" id="nyGo">Let's play 💕</button>
+</div></div>
+
+<div class="hidden" id="oSong"><video id="songV" playsinline webkit-playsinline preload="none"></video><div id="songMsg" class="hidden" role="status"></div><button id="songPlay" class="hidden" aria-label="Play the song">▶</button><button id="songSound" class="hidden">🔈 Turn the sound on</button><button id="songX">✕ Home</button></div>
+<div class="hidden" id="oGift"></div>
 
 <script type="module">
 const THREE = await import('./three.module.min.js');
@@ -208,21 +264,49 @@ let SHELF=null;
  const lbl=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.1),new THREE.MeshBasicMaterial({map:labelTex('CHINI','#7ac0e8','#fff',256,64,'bold 40px sans-serif')}));lbl.position.set(0.04,0.09,0.28);lbl.rotation.y=0.15;bowl.add(lbl);
  scene.add(bowl);}
 // frame on the wall: paw print
+const PAW=new THREE.Group();PAW.position.set(3.8,4.35,FLOOR_Z0);scene.add(PAW);
 {const pic=canvasTex(256,256,(g,W,H)=>{g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);g.fillStyle='#f0913a';
   g.beginPath();g.ellipse(128,150,46,38,0,0,7);g.fill();for(const[x,y]of[[70,92],[108,64],[150,64],[188,92]]){g.beginPath();g.ellipse(x,y,20,25,0,0,7);g.fill();}
   g.fillStyle='#c41e4a';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('Chini ♥',128,230);});
- const f=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,0.08),M('#c48b5e'));f.position.set(0.6,5.2,FLOOR_Z0+0.05);scene.add(f);
- const p=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),new THREE.MeshBasicMaterial({map:pic}));p.position.set(0.6,5.2,FLOOR_Z0+0.1);scene.add(p);}
+ const f=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,0.08),M('#c48b5e'));f.position.set(0,0,0.05);PAW.add(f);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),new THREE.MeshBasicMaterial({map:pic}));p.position.set(0,0,0.1);PAW.add(p);}
+// New Year banner on the wall behind her (stays up): a paper banner, a string of little flags and fairy lights
+const NYEAR=(d=>d.getFullYear()+(d.getMonth()===11?1:0))(new Date()); // the new year: from December on, the next one
+const NYB=new THREE.Group(),NYLAMPS=[];NYB.position.set(-0.5,5.5,FLOOR_Z0+0.06);scene.add(NYB);
+{const W=3.3,Hh=0.92,sag=x=>-0.16*(1-(x/2.75)**2); // everything hangs from one sagging string
+ const tex=canvasTex(1024,288,(g,w,h)=>{g.fillStyle='#c41e4a';g.fillRect(0,0,w,h);
+   g.strokeStyle='#ffd95e';g.lineWidth=8;g.strokeRect(16,16,w-32,h-32);
+   g.fillStyle='#ffd95e';for(const[x,y,r]of[[78,78,26],[946,78,26],[78,210,18],[946,210,18],[250,222,16],[774,222,16]]){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*0.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.fill();}
+   g.textAlign='center';g.textBaseline='middle';const fit=(t,s,m)=>{do g.font=`bold ${s}px Georgia,serif`;while(g.measureText(t).width>m&&(s-=4)>20);};
+   g.fillStyle='#fffaf0';fit('Happy New Year',124,760);g.fillText('Happy New Year',w/2,112);
+   g.fillStyle='#ffd95e';fit(''+NYEAR,96,330);g.fillText(''+NYEAR,w/2,218);});
+ const geo=new THREE.PlaneGeometry(W,Hh,24,1),P0=geo.attributes.position;
+ for(let i=0;i<P0.count;i++){const x=P0.getX(i);P0.setY(i,P0.getY(i)-Hh/2+sag(x)+0.42);P0.setZ(i,0.05+Math.sin(x*3.2)*0.02);}
+ const paper=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));NYB.add(paper);
+ const str=[];for(let i=0;i<=30;i++){const x=-2.75+i/30*5.5;str.push(new THREE.Vector3(x,sag(x)+0.42,0.04));}
+ NYB.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(str),60,0.016,6),M('#c9a26b')));
+ const FC=['#f3c64b','#fff0f5','#f58fb0'];
+ for(const sd of[-1,1])for(let i=0;i<3;i++){const x=sd*(1.86+i*0.33),s=new THREE.Shape();s.moveTo(-0.14,0);s.lineTo(0.14,0);s.lineTo(0,-0.36);
+   const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:FC[i],side:THREE.DoubleSide}));m.position.set(x,sag(x)+0.42,0.06);m.rotation.z=x*0.045;NYB.add(m);}
+ for(let i=0;i<12;i++){const x=-2.6+i*5.2/11,m=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),new THREE.MeshBasicMaterial({color:'#ffe9a0'}));m.position.set(x,sag(x)+0.45,0.1);NYB.add(m);NYLAMPS.push(m);}}
+const NYC0=new THREE.Color('#ffe9a0'),NYC1=new THREE.Color('#ff9a3c');
+const lampTick=()=>NYLAMPS.forEach((m,i)=>{const k=0.5+0.5*Math.sin(tAll*2.4+i*2.1);m.material.color.copy(NYC1).lerp(NYC0,k);m.scale.setScalar(0.85+k*0.35);});
+// keep the banner over her head and on screen, and the paw picture over the bookshelf, on every screen shape
+function fitBanner(){camera.updateMatrixWorld();const z=FLOOR_Z0+0.1,pl=new THREE.Plane(new THREE.Vector3(0,0,1),-z),rc=new THREE.Raycaster(),o=new THREE.Vector3();
+  const at=(x,y)=>{rc.setFromCamera(new THREE.Vector2(x,y),camera);return rc.ray.intersectPlane(pl,o)?o.x:0;};
+  const ny=new THREE.Vector3(0,5.5,z).project(camera).y,l=at(-1,ny),r=at(1,ny),hx=new THREE.Vector3(0,3.6,0).project(camera).x;
+  const s=Math.min(1,(r-l-0.3)/5.5),hw=2.75*s+0.1;NYB.scale.setScalar(s);NYB.position.x=clamp(at(hx,ny),l+hw,r-hw);
+  PAW.position.x=SHELF.position.x+0.1;}
 
 // ---------------- Pushpita: the same chibi + v9 face as in the runner ----------------
-const {makePushpitaHead}=await import('./pushpita-head.js'); // her drawings and the 3D head
+const {makePushpitaHead}=await import('./pushpita-face.js'); // her drawings and the 3D head
 const HEADKIT=makePushpitaHead(THREE);
 
 const gradSkin=new THREE.DataTexture(new Uint8Array([170,200,225,244,255]),5,1,THREE.RedFormat);
 gradSkin.minFilter=gradSkin.magFilter=THREE.NearestFilter;gradSkin.needsUpdate=true;
 const HEADY=3.3;
 const PXK=1.74/190; // drawing units -> scene units
-const SKINC='#f6d2bd', NECKC='#eebfa6', ARM1=0.42, ARM2=0.44;
+const SKINC='#f7cbac', NECKC='#f0bd9c', ARM1=0.42, ARM2=0.44;
 function makePushpita(){
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
   const HAIR='#1a1214';
@@ -841,6 +925,62 @@ function riniTick(dt){
       if(R.phT>0.6){R.ph='out';rJump(sillAt(FLOOR_Z0-0.6),0.3,0.45,()=>{R.mode='off';RC.root.visible=false;chiniHome();});}}}
   if(RC.root.visible)animCat(RC,R,dt);}
 
+// ---------------- New Year card: Rini carries it in, gives it to Chini, and it stays by his bed ----------------
+const CARDTEX=canvasTex(512,384,(g,w,h)=>{g.fillStyle='#fffaf0';g.fillRect(0,0,w,h);g.strokeStyle='#c41e4a';g.lineWidth=16;g.strokeRect(12,12,w-24,h-24);g.strokeStyle='#f3c64b';g.lineWidth=5;g.strokeRect(30,30,w-60,h-60);
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#c41e4a';let s=60;do g.font=`bold ${s}px Georgia,serif`;while(g.measureText('Happy New Year').width>410&&(s-=3)>20);g.fillText('Happy New Year',w/2,92);
+  g.fillStyle='#7a2430';g.font='bold 70px Georgia,serif';g.fillText('Chini',w/2,170);g.fillStyle='#c98a12';g.font='bold 54px Georgia,serif';g.fillText(''+NYEAR,w/2,238);
+  g.fillStyle='#f0913a';for(const x of[96,416]){g.beginPath();g.ellipse(x,206,24,20,0,0,7);g.fill();for(const[a,b]of[[-28,-24],[-10,-38],[10,-38],[28,-24]]){g.beginPath();g.ellipse(x+a,206+b,9,12,0,0,7);g.fill();}}
+  g.fillStyle='#c41e4a';g.font='italic bold 40px Georgia,serif';g.fillText('love, Rini \u2665',w/2,312);});
+function makeCard(){const o=new THREE.Group(),f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({map:CARDTEX,side:THREE.DoubleSide}));o.add(f);
+  const hinge=new THREE.Group();hinge.position.set(0,0.15,-0.004);hinge.rotation.x=0.45;const b=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),M('#f7a8c0',{side:THREE.DoubleSide}));b.position.y=-0.15;hinge.add(b);o.add(hinge);o.visible=false;scene.add(o);return o;}
+const NYCARD={o:makeCard(),kept:makeCard(),st:'',t:0,from:V(),q:new THREE.Quaternion(),at:V()};
+NYCARD.kept.scale.setScalar(1.5);NYCARD.kept.rotation.set(-0.2,0.3,0);
+function cardTick(dt){const N=NYCARD,o=N.o;
+  if(R.mode==='enter'&&N.st!=='mouth'){N.st='mouth';o.visible=true;}
+  if(!N.st)return;
+  if(N.st==='mouth'){ // held in her mouth
+    if(R.mode==='off'){N.st='';o.visible=false;return;}
+    RC.root.updateMatrixWorld(true);o.position.copy(RC.head.localToWorld(_v.set(0,-0.2,0.37)));RC.head.getWorldQuaternion(o.quaternion);o.scale.setScalar(1);
+    if(R.mode==='date'&&!R.jump&&K.mode==='play'&&K.ph!=='inbox'&&!K.rescue&&R.phT>0.4&&R.pos.distanceTo(K.pos)<1.4){
+      N.st='give';N.t=0;N.from.copy(o.position);N.q.copy(o.quaternion);N.at.copy(coupleMid());N.at.x=clamp(N.at.x,PLAY.x0+0.75,PLAY.x1-0.75);N.at.y=1.55;N.at.z+=0.7;
+      sfx.love();catMood('purr',2);puffHearts(coupleMid().add(new THREE.Vector3(0,0.5,0)),3);
+      if(H.anger<0.25){popAt(coupleMid());react('happy',3);say(rnd(['Aww, Rini brought Chini a New Year card! 💌','A New Year card for Chini! So sweet 🥰']),'love joke',2.8);}}
+    return;}
+  N.t+=dt;const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  if(N.st==='give'){ // up in front of them, big enough to read
+    const k=ease(N.t/0.8);o.position.lerpVectors(N.from,N.at,k);o.position.y+=Math.sin(N.t*2.4)*0.04*k;o.quaternion.copy(N.q).slerp(camera.quaternion,k);o.scale.setScalar(1+2.6*k);
+    if(N.t>5){N.st='keep';WISH.st='wait';N.t=0;N.from.copy(o.position);N.q.copy(o.quaternion);}}
+  else{ // then it stands by his bed
+    const k=ease(N.t/0.9),to=N.kept;to.position.set(Math.max(-2.0,PLAY.x0-0.15),0.23,-1.75);o.position.lerpVectors(N.from,to.position,k);o.position.y+=Math.sin(k*Math.PI)*0.5;o.quaternion.copy(N.q).slerp(to.quaternion,k);o.scale.setScalar(3.6-2.1*k);
+    if(k>=1){to.visible=true;o.visible=false;N.st='';}}}
+
+// ---------------- after the card she hopes for a wish from you ----------------
+const WISH={st:'',t:0};
+function wishTick(dt){const b=$('wish');
+  if(!DATE.on&&WISH.st){WISH.st='';b.classList.add('hidden');return;} // Rini went home
+  if(WISH.st==='wait'&&free()&&H.anger<0.06&&!H.air&&!H.hug&&!H.read&&sayT<=0.2){WISH.st='ask';WISH.t=0;H.glance=0;H.peek=0;H.peekT=9;H.sweetT=16;H.hands=0;
+    react('sweet',7);say("Rini came all this way to wish us… aren't you going to wish me too? 🥺",'love joke',4);sfx.love();}
+  if(WISH.st==='ask'){WISH.t+=dt;if(WISH.t>1.2)b.classList.remove('hidden');}}
+$('wish').onclick=()=>{if(WISH.st!=='ask')return;WISH.st='';$('wish').classList.add('hidden');ac();H.idle=0;H.sweetT=14;H.glance=0;
+  react('happy',5);H.laugh=1.2;H.hop=0.4;say(rnd(["Yay! Happy New Year to you too! 🥰💕","You remembered! Happy New Year, my love! 🥰💕"]),'love joke',3.4);
+  sfx.love();popSound();setTimeout(popSound,260);puffHearts(P.head.getWorldPosition(V()).add(new THREE.Vector3(0,1.2,0)),4);poppers();};
+// confetti: paper pieces that shoot up and flutter down (a canvas over the room, only while pieces are in the air)
+const CONF={p:[],on:false,last:0},CCOL=['#ffd95e','#ff5a8c','#ffffff','#5ac8ff','#ff5a5a','#7be0a0','#b08cff'];
+const popSound=()=>{noise(0.12,'bandpass',1500,.12);beep(520,.12,'triangle',.05);};
+function shoot(x,y,n,ang,spread,sp){for(let i=0;i<n;i++){const a=ang+(Math.random()-.5)*spread,v=sp*(0.45+Math.random()*0.75);
+    CONF.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:Math.random()*6.28,w:Math.random()*6.28,s:6+Math.random()*6,f:55+Math.random()*60,c:rnd(CCOL),r:Math.random()<0.25});}
+  if(!CONF.on){CONF.on=true;const c=$('cfx'),d=Math.min(2,devicePixelRatio||1);c.width=innerWidth*d;c.height=innerHeight*d;c.classList.remove('hidden');CONF.last=performance.now();requestAnimationFrame(confTick);}}
+function confTick(now){const c=$('cfx'),g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1),dt=Math.min(0.05,Math.max(0,(now-CONF.last)/1000));CONF.last=now;
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,innerWidth,innerHeight);
+  CONF.p=CONF.p.filter(p=>p.y<innerHeight+20);
+  for(const p of CONF.p){const k=Math.exp(-dt*2.2);p.vx*=k;p.vy=p.vy*k+dt*(p.f*2.2);p.w+=dt*(3+p.s*0.4);p.a+=dt*2.5; // air slows it down, then it falls at its own flutter speed
+    p.x+=(p.vx+Math.sin(p.w)*32)*dt;p.y+=p.vy*dt;
+    g.save();g.translate(p.x,p.y);g.rotate(p.a);g.scale(1,Math.cos(p.w*1.4)*0.9||0.1);g.fillStyle=p.c;if(p.r){g.beginPath();g.arc(0,0,p.s*0.5,0,7);g.fill();}else g.fillRect(-p.s/2,-p.s*0.35,p.s,p.s*0.7);g.restore();}
+  if(CONF.p.length)requestAnimationFrame(confTick);else{CONF.on=false;c.classList.add('hidden');}}
+function popAt(w){const p=w.clone().project(camera);shoot((p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight,30,-Math.PI/2,2.2,Math.min(700,innerHeight*0.8));popSound();}
+function poppers(){const W=innerWidth,Q=innerHeight,go=(n)=>{shoot(0,Q*0.92,n,-1.13,0.75,Q*2.1);shoot(W,Q*0.92,n,-2.01,0.75,Q*2.1);};go(70);setTimeout(()=>go(45),260);
+  for(let i=0;i<60;i++)CONF.p.push({x:Math.random()*W,y:-20-Math.random()*Q*0.9,vx:0,vy:60,a:Math.random()*6.28,w:Math.random()*6.28,s:6+Math.random()*6,f:75+Math.random()*50,c:rnd(CCOL),r:Math.random()<0.25});} // and a shower from above
+
 // ---------------- reading: tap the bookshelf ----------------
 // light, a little funny facts she "just read"
 const FACTS=[
@@ -894,6 +1034,7 @@ function fitWin(){camera.updateMatrixWorld();const z=WIN.position.z+0.1,ny=new T
   rc.setFromCamera(new THREE.Vector2(-0.97,ny),camera);const o=new THREE.Vector3();
   if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),o))WIN.position.x=Math.max(-3.4,o.x+1.45);}
 addEventListener('resize',fitWin);fitWin();
+addEventListener('resize',fitBanner);fitBanner();
 
 // idle jokes: small medical humour, [setup, punchline]
 const JOKES=[
@@ -973,18 +1114,150 @@ function endDrag(e){if(!drag)return;const g=drag;drag=null;
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>{drag=null;K.pull=null;H.hug=false;});
 
 // ---------------- buttons ----------------
-const show=id=>{for(const o of['oHelp','oAbout','oToys'])$(o).classList.toggle('hidden',o!==id);};
+const show=id=>{for(const o of['oHelp','oAbout','oToys','oSongs'])$(o).classList.toggle('hidden',o!==id);};
+{const go=p=>{if(parent!==window)parent.postMessage({pp:p},'*');else location.href=p;};$('bRun').onclick=e=>{e.preventDefault();go('run.html');};} // the page around the game swaps the two screens
 $('bHelp').onclick=()=>show('oHelp');$('bToys').onclick=()=>show('oToys');$('bRini').onclick=callRini;
 document.querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>giveToy(b.dataset.toy));$('bAbout').onclick=()=>show('oAbout');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(null));
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'🔇':'🔊';};
 try{if(!localStorage.getItem('pc_seen')){show('oHelp');localStorage.setItem('pc_seen','1');}}catch(e){}
 
+
+// ---------------- New Year celebration: every time the home screen opens (back from the run too), until it is closed ----------------
+function celebrate(then){
+  const box=$('oNY'),c=$('nyFx'),g=c.getContext('2d'),COL=['#ffd95e','#ff6fa8','#fff0f5','#8fd3ff','#ff5a5a','#a8f0c0'];
+  if(!box.classList.contains('hidden'))return;
+  let open=true,W=0,Hh=0,last=0,next=0,side=0;const sparks=[],still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  $('nyYear').textContent=NYEAR;let n=0;
+  $('nyTxt').innerHTML=[['Happy',''],['New',''],['Year,',''],['Pushpita!','her']].map(([w,k])=>(k?'<br>':'')+`<b class="${k}" aria-hidden="true">`+[...w].map(ch=>`<i style="--i:${n++}">${ch}</i>`).join('')+'</b>').join(' ');
+  const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Hh=innerHeight;c.width=W*d;c.height=Hh*d;g.setTransform(d,0,0,d,0,0);if(still)draw(0);};
+  const conf=Array.from({length:60},(_,i)=>({x:Math.random(),y:Math.random()*1.2-1.2,v:0.1+Math.random()*0.1,a:Math.random()*6.28,s:5+Math.random()*5,c:COL[i%COL.length]}));
+  if(still)conf.forEach(p=>p.y+=1.2);
+  const burst=(x,y)=>{const col=rnd(COL),m=30,R=Math.min(W,Hh)*(0.3+Math.random()*0.14);if(sparks.length>220)return;
+    for(let i=0;i<m;i++){const a=i/m*6.283,q=R*(i%2?1:0.62);sparks.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,t:0,c:i%2?col:'#fff7c8'});}};
+  const draw=dt=>{g.clearRect(0,0,W,Hh);
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.t+=dt;if(p.t>1.5){sparks.splice(i,1);continue;}
+      const e=1-Math.exp(-p.t*2.6),x=p.x+p.vx*e,y=p.y+p.vy*e+p.t*p.t*26;g.globalAlpha=1-p.t/1.5;g.fillStyle=p.c;g.beginPath();g.arc(x,y,3.2-p.t*1.4,0,7);g.fill();}
+    g.globalAlpha=1;for(const p of conf){p.y+=p.v*dt;p.a+=dt*3;if(p.y>1.05){p.y=-0.05;p.x=Math.random();}
+      g.save();g.translate((p.x+Math.sin(p.a*0.7)*0.02)*W,p.y*Hh);g.rotate(p.a);g.scale(1,Math.abs(Math.cos(p.a*1.3))*0.8+0.2);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*0.66);g.restore();}};
+  const tick=now=>{if(!open)return;const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;next-=dt;
+    if(next<0){next=0.55+Math.random()*0.5;side=1-side;const tall=Hh>W; // beside the card on wide screens, above and below it on tall ones
+      if(tall)burst(W*(0.15+Math.random()*0.7),Hh*(side?0.07+Math.random()*0.13:0.8+Math.random()*0.12));else burst(W*(side?0.06+Math.random()*0.2:0.74+Math.random()*0.2),Hh*(0.15+Math.random()*0.5));}
+    draw(dt);requestAnimationFrame(tick);};
+  const top=document.querySelector('.top');
+  const key=e=>{if(e.key==='Escape')close();};
+  const close=()=>{open=false;box.classList.add('hidden');top.inert=false;removeEventListener('resize',size);removeEventListener('keydown',key);H.idle=0;if(then)then();};
+  $('nyGo').onclick=$('nyX').onclick=close;
+  addEventListener('resize',size);addEventListener('keydown',key);
+  box.classList.remove('hidden');top.inert=true;size();$('nyGo').focus({preventScroll:true});
+  if(!still){last=performance.now();requestAnimationFrame(tick);}
+}
+
+// ---------------- songs: the video loads behind the game, its letter comes once by itself, then it lives in the menu ----------------
+// To add a song: put the .mp4 next to this file and add a line here. The first one is the one whose letter comes by itself.
+// letter:true: opens with the letter (gift.js) and plays with the stars and her name (dedication.js, whose side colours were made from this video).
+// A changed video needs a new file name, because the old one is kept on the player's device.
+const SONGS=[
+  {title:'Song 1',file:'pushpita-song-1.mp4',letter:true},
+];
+const SONG_STILL=5000;                  // she must do nothing for this long (ms) before the letter comes
+const SONG={act:0,seen:false,tick:0};   // act: when she last did something
+const songKey=s=>'pc_letter_'+s.file;
+try{SONG.seen=!!SONGS.length&&!!localStorage.getItem(songKey(SONGS[0]));}catch(e){}
+
+// Gets the whole file in 1 MB pieces and keeps each piece on the device, so leaving for the run game
+// or losing the connection never starts it over, and later visits don't download it again.
+async function fetchSong(file){
+  const PART=1<<20,key=i=>file+'?part='+i,wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let c=null,tot=0,parts=[],i=0,fails=0,whole=false;
+  try{c=await caches.open('pc-songs');for(const q of await c.keys())if(!SONGS.some(s=>q.url.includes('/'+encodeURI(s.file)+'?')))await c.delete(q);}catch(e){}
+  while(!tot||i*PART<tot){
+    let b=null;
+    if(c&&!whole)try{const r=await c.match(key(i)),t=r?+r.headers.get('x-total'):0;
+      if(t&&(!tot||t===tot)){const q=await r.blob();if(q.size===Math.min(PART,t-i*PART)){b=q;tot=t;}}}catch(e){}
+    if(!b){const A=new AbortController(),tm=setTimeout(()=>A.abort(),120000);
+      try{const r=await fetch(file,{signal:A.signal,priority:'low',cache:c&&!whole?'no-store':'default',headers:whole?{}:{Range:`bytes=${i*PART}-${(i+1)*PART-1}`}});
+        if(r.status===404||r.status===410||/text\/html/.test(r.headers.get('content-type')||''))return null; // not there
+        if(r.status===416){if(parts.length){tot=0;parts=[];i=0;whole=true;continue;}return null;}
+        if(!r.ok)throw 0;
+        if(r.status!==206){clearTimeout(tm);return await r.blob();} // this host sends it whole
+        const m=/\/(\d+)$/.exec(r.headers.get('content-range')||'');
+        if(!m||tot&&+m[1]!==tot){A.abort();tot=0;parts=[];i=0;whole=true;continue;} // no size, or the file changed: take it whole
+        const q=await r.blob(),t=+m[1];if(q.size!==Math.min(PART,t-i*PART))throw 0;
+        b=q;tot=t;fails=0;
+        if(c)try{await c.put(key(i),new Response(b,{headers:{'x-total':''+tot}}));}catch(e){}
+      }catch(e){if(++fails>12)return null;await wait(Math.min(30000,1500*fails));continue;}finally{clearTimeout(tm);}}
+    parts.push(b);i++;}
+  return new Blob(parts);}
+// can this device play it? (looks at the video's own header; a device that won't say within 8 seconds gets the benefit of the doubt)
+function probeSong(s){return new Promise(ok=>{const v=$('songV'),done=y=>{clearTimeout(tm);v.onloadedmetadata=v.onerror=null;ok(y);},tm=setTimeout(()=>done(true),8000);
+  v.onloadedmetadata=()=>done(true);v.onerror=()=>done(false);v.preload='metadata';v.src=s.url;});}
+async function loadSongs(){
+  const get=f=>f.catch(()=>({}));SONG.gift=(await get(import('./gift.js'))).showGift;SONG.stars=(await get(import('./dedication.js'))).dedicate;SONG.start=(await get(import('./song.js'))).startSong;
+  for(const s of SONGS){const b=await fetchSong(s.file).catch(()=>null);if(!b)continue;
+    s.url=URL.createObjectURL(new Blob([b],{type:/webm$/.test(s.file)?'video/webm':'video/mp4'}));
+    while(songOn)await new Promise(r=>setTimeout(r,500)); // the player is in use
+    if(!await probeSong(s)){URL.revokeObjectURL(s.url);s.url='';continue;}
+    s.ready=true;const li=document.createElement('button');li.textContent='🎵 '+s.title;li.onclick=()=>openSong(s);$('songList').appendChild(li);
+    if(SONG.seen||s!==SONGS[0]&&!SONGS[0].ready)songButton(false);}} // the letter came on an earlier visit: only the button
+function songButton(fresh){const b=$('bSong');if(!SONGS.some(s=>s.ready))return;if(fresh&&b.classList.contains('hidden'))b.classList.add('new');b.classList.remove('hidden');$('helpSong').classList.remove('hidden');}
+$('bSong').onclick=()=>{const L=SONGS.filter(s=>s.ready);if(L.length===1)openSong(L[0]);else if(L.length)show('oSongs');};
+
+// ---- the one time the letter comes by itself ----
+const songAct=()=>{SONG.act=performance.now();};
+for(const n of['pointerdown','pointermove','pointerup','pointercancel','keydown','wheel','touchstart','touchmove'])addEventListener(n,songAct,{capture:true,passive:true});
+document.addEventListener('visibilitychange',songAct);
+// something she started is still going on: not a pause yet
+const songBusy=()=>!!drag||!!H.read||!!H.air||!!H.hug||['fly','floor','walk'].includes(K.mode)
+  ||R.mode==='enter'||R.mode==='leave'||!!NYCARD.st||!!WISH.st||CONF.on
+  ||['oNY','oHelp','oAbout','oToys','oSongs'].some(i=>!$(i).classList.contains('hidden'));
+function songTick(now){const s=SONGS[0];if(!s||SONG.seen)return;
+  now=performance.now();if(now-SONG.tick>1000||songBusy())SONG.act=now;SONG.tick=now; // a long gap: the page was asleep
+  if(!s.ready||songOn||now-SONG.act<SONG_STILL||H.joke||sayT>0)return; // she lets Pushpita finish her line
+  SONG.seen=true;try{localStorage.setItem(songKey(s),'1');}catch(e){}
+  openSong(s);}
+
+// ---- every time: first the letter, then her tap on Play starts the song ----
+let songOn=false; // the letter or the player is open: the room behind it stands still, so both run smoothly
+const homeBar=()=>document.querySelector('.top');
+function openSong(s){if(songOn||!s.ready)return;show(null);H.idle=0;
+  if(!s.letter||!SONG.gift){playSong(s);return;}
+  songOn=true;homeBar().inert=true;const box=$('oGift');box.classList.remove('hidden');
+  const shut=()=>setTimeout(()=>{if(!box.querySelector('.gift:not(.bye)'))box.classList.add('hidden');},1100); // after its petals have flown
+  SONG.gift(box,{play:()=>{songOn=false;playSong(s);shut();},
+    close:()=>{songOn=false;homeBar().inert=false;H.idle=0;songButton(true);shut();}});}
+
+// ---- the player: to the end or ✕ Home, then home comes back with the celebration ----
+function playSong(s){show(null);const box=$('oSong'),v=$('songV'),msg=$('songMsg'),big=$('songPlay'),snd=$('songSound');
+  if(songOn||!s.url)return;songOn=true;H.idle=0;if(AC)AC.suspend();
+  let run=null,began=0,slow=0,busy=false,stars=null;
+  const say2=(t,why)=>{msg.textContent=t;msg.title=why||'';msg.classList.toggle('hidden',!t);};
+  const ask=(t,why)=>{say2(t||'',why);big.classList.remove('hidden');};
+  const quiet=()=>{snd.textContent='🔈 Turn the sound on';snd.classList.toggle('hidden',!v.muted);};
+  const go=async at=>{if(busy)return;busy=true;big.classList.add('hidden');say2('');slow=setTimeout(()=>say2('One moment…'),1200); // called inside her tap
+    if(v.src!==s.url)v.src=s.url;const me=run={};let r;
+    if(SONG.start)r=await SONG.start(v,at,new URL(s.file,document.baseURI).href,me);else r=await v.play().then(()=>({ok:true}),e=>({ok:false,why:e&&e.name}));
+    if(run!==me)return;clearTimeout(slow);busy=false;began=performance.now();
+    if(r.ok){say2('');quiet();return;}
+    v.pause();ask(r.held?"Your device is holding the song back. If you're on a call, hang up first, then tap.":"The song didn't start. Tap to try again.",r.why);};
+  const key=e=>{if(e.key==='Escape')end();};
+  const end=()=>{if(!songOn)return;songOn=false;const me=run;run=null;clearTimeout(slow);if(me&&me.stop)me.stop();if(stars)stars();
+    v.onended=v.onpause=null;v.pause();v.removeAttribute('src');v.load();v.muted=false;
+    removeEventListener('keydown',key);box.classList.add('hidden');if(AC)AC.resume();celebrate(()=>songButton(true));};
+  snd.classList.add('hidden');box.classList.remove('hidden');homeBar().inert=true;
+  v.onended=end;$('songX').onclick=end;big.onclick=()=>go(null);addEventListener('keydown',key);
+  v.onpause=()=>{if(busy||v.ended)return;
+    if(!v.muted&&performance.now()-began<3000){v.muted=true;quiet();v.play().catch(()=>ask());return;} // the device stopped it because of the sound: go on without it
+    ask();}; // a call or a locked screen stopped it: a tap goes on
+  snd.onclick=()=>{v.muted=false;const p=v.play();if(p)p.then(quiet).catch(()=>{v.muted=true;v.play().catch(()=>ask());snd.textContent='Sound is blocked for now';});};
+  go(0);
+  if(s.letter&&SONG.stars)try{stars=SONG.stars(box,v);}catch(e){}} // stars and petals beside it, and her name near the end
+
 // ---------------- animation ----------------
 const G=22, ROOM={x0:-4.2,x1:4.4,z0:FLOOR_Z0+0.6,z1:2.6};
 const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=V(),_v2=V(),_e=new THREE.Euler(),_m=new THREE.Matrix4();
 const lerp=(a,b,k)=>a+(b-a)*k;
-const cNeck=new THREE.Color(NECKC),cSkin=new THREE.Color(SKINC),cRed=new THREE.Color('#f07c72');
+const cNeck=new THREE.Color(NECKC),cSkin=new THREE.Color(SKINC),cRed=new THREE.Color('#f39a62');
 let tAll=0;
 // ---- where she looks: you (null), the cats on a date glance, or Chini now and then while he plays ----
 function peekTick(dt){H.peek=(H.peek||0)-dt;
@@ -1005,6 +1278,7 @@ function turnFace(dt,f){const kind=TURN_KIND[f];let tgt=kind?gazeTarget():null,t
   if(f==='read')td=Math.max(td,H.look||0);
   const k=Math.min(1,dt*5),ky=Math.min(1,dt*2.6);H.yaw=lerp(H.yaw||0,ty,ky);H.dn=lerp(H.dn||0,td,ky);H.ga=lerp(H.ga||0,tgt?1:0,k);
   // the 3D head turns for real; the painted face follows the expression; irises lead the turn
+  P.hd.heat=clamp((H.anger-0.15)/0.7,0,1); // cheeks, nose and ears turn orange with her anger and fade as she calms down
   P.hd.set(H.yaw,H.dn);P.hd.setLook(f);P.hd.tick(dt);
   // all 3D: no drawing blended over the head (owner 2026-12-12)
   return null;}
@@ -1139,9 +1413,9 @@ function update(dt){
   $('vig').style.opacity=(glow*glow*0.55*pulse).toFixed(3);
   // hearts
   for(const h of hearts){h.t+=dt;if(h.t<1.4){h.s.position.copy(h.p).add(new THREE.Vector3(Math.sin(h.t*5)*0.1,h.t*1.2,0));h.s.material.opacity=1-h.t/1.4;}else h.s.material.opacity=0;}
-  readTick(dt);jokeTick(dt);updateToy(dt);updateCat(dt);riniTick(dt);solveCollisions();
+  lampTick();readTick(dt);jokeTick(dt);updateToy(dt);updateCat(dt);riniTick(dt);solveCollisions();cardTick(dt);wishTick(dt);
   // speech bubble above her head
-  const top=hw.clone().add(new THREE.Vector3(0,1.75,0)).project(camera);sayEl.style.left=((top.x+1)/2*innerWidth)+'px';sayEl.style.top=((1-top.y)/2*innerHeight)+'px';
+  const top=hw.clone().add(new THREE.Vector3(0,1.75,0)).project(camera);sayEl.style.left=((top.x+1)/2*innerWidth)+'px';sayEl.style.top=Math.max((1-top.y)/2*innerHeight,(sayEl.offsetHeight||0)+6)+'px';
 }
 function updateCat(dt){
   P.root.updateMatrixWorld(true);K.moving=false;K.paw=0;K.crouch=0;K.look=null;if(K.mode!=='play')K.lean=0,K.shut=false;
@@ -1215,8 +1489,9 @@ P.root.updateMatrixWorld(true);P.aHands.getWorldPosition(K.pos);P.aHands.getWorl
 for(let i=0;i<40;i++){C.root.position.copy(K.pos);C.root.quaternion.copy(K.q);tailPoints(0.1);}C.updateTail();
 
 let last=performance.now();
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!songOn){update(dt);renderer.render(scene,camera);songTick(now);}requestAnimationFrame(frame);}
 $('loading').remove();requestAnimationFrame(frame);
-window.__H={solveCollisions,kGround,rGround,catCircles,catVoice,RC,R,DATE,callRini,riniLeave,teaseRini,WIN:()=>WIN,scene,readBook,SHELF,giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera)};
+celebrate();setTimeout(loadSongs,1500); // the game is open: now the video loads quietly behind it
+window.__H={NYCARD,NYB,WISH,CONF,SONGS,SONG,playSong,openSong,solveCollisions,kGround,rGround,catCircles,catVoice,RC,R,DATE,callRini,riniLeave,teaseRini,WIN:()=>WIN,scene,readBook,SHELF,giveToy,TOY,TOYS,free,H,K,P,C,camera,THREE,teaseHer,tossHer,teaseCat,tossCat,petCat,tailPullStart,startHop,update,render:()=>renderer.render(scene,camera)};
 </script>
 </body></html>
